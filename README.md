@@ -6,7 +6,11 @@
 
 ## 怎麼用
 
-1. 把 [健檢數值解讀說明.md](健檢數值解讀說明.md) 傳給能看圖的 AI Agent。
+1. 把 [guide.md](guide.md) 傳給能看圖的 AI Agent；能讀網址的 Agent 也可以直接給它這個網址：
+
+   ```text
+   https://raw.githubusercontent.com/han76816/health-guide/main/guide.md
+   ```
 2. 傳報告照片，說「請照附件說明解讀這張報告，不要把內容記下來」。
 3. 對照原圖確認它抄的數字，再請它解讀。
 4. 要看變化，再傳前一次的報告。
@@ -21,3 +25,7 @@
 ## 版本
 
 說明版本與更新日期寫在說明檔開頭。
+
+## 授權
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)：可自由使用、修改與分享，請註明出處「health-guide（han76816）」。詳見 [LICENSE](LICENSE)。
