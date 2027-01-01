@@ -187,5 +187,5 @@ py scripts/precheck.py
 
 ## 授權
 
-- [guide.md](guide.md)：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，可自由使用、修改與分享，請註明出處「health-guide（han76816）」。詳見 [LICENSE](LICENSE)。
-- 程式與其他檔案：授權條款尚未決定，目前僅供閱讀。
+- [guide.md](guide.md)：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，可自由使用、修改與分享，請註明出處「health-guide（han76816）」。詳見 [LICENSE-guide](LICENSE-guide)。
+- 程式與其他檔案：[GPL-3.0](LICENSE)（GPL-3.0-only），© 2026 han76816。可自由使用與修改；散布修改版時，須以相同條款一併提供原始碼。不附任何擔保。
