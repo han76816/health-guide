@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 離線版禁止連網。本機網站僅允許連回同一來源。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>健康中樞 · 我的健康</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f3f7f6; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10);
+  --series: #08675e; --critical: #dc3c3d; --wash: rgba(37,125,224,.10); --good: #0aac23; --warn: #fbb315;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
+    --series: #69d5c2; --critical: #dc3c3d; --wash: rgba(51,140,237,.16); --good: #0aac23; --warn: #fbb315;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; }
+main,header { max-width: 1200px; margin: 0 auto; padding: 0 20px 48px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+p { margin: 0; }
+.muted { color: var(--ink-2); font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 20px 0 16px; }
+.filters label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.filters label.check { display: flex; align-items: center; gap: 6px; height: 36px; color: var(--ink); font-size: 14px; }
+select, input[type=date], input[type=search], button { font: inherit; font-size: 14px; height: 36px; padding: 0 10px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
+.summary { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 16px; }
+.summary b { font-weight: 600; }
+.split { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.list { position: relative; padding: 0; max-height: 760px; overflow: auto; }
+.group { position: sticky; top: 0; background: var(--surface); padding: 12px 16px 4px; font-size: 13px; color: var(--ink-2); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; width: 100%; height: auto; padding: 8px 16px; border: 0; border-radius: 0; background: none; text-align: left; cursor: pointer; }
+.row:hover { background: var(--wash); }
+.row[aria-pressed=true] { background: var(--wash); box-shadow: inset 3px 0 var(--series); }
+.row:focus-visible { outline-offset: -2px; }
+.row .v { font-weight: 600; text-align: right; }
+.row .s { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-2); }
+.state { white-space: nowrap; }
+.state i { font-style: normal; color: var(--critical); margin-right: 3px; }
+.state.bad { color: var(--ink); font-weight: 600; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; align-items: baseline; }
+.head h2 { margin: 0; font-size: 20px; }
+.latest { font-size: 28px; font-weight: 600; line-height: 1.3; }
+.notes { margin: 10px 0 0; padding-left: 20px; font-size: 13px; color: var(--ink-2); }
+.plot { position: relative; margin-top: 14px; }
+.plot svg { display: block; width: 100%; height: auto; }
+.plot text { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot text.strong { fill: var(--ink); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.tip { position: absolute; pointer-events: none; min-width: 150px; max-width: 260px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.14); font-size: 13px; line-height: 1.45; }
+.tip b { font-size: 15px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td { min-width: 4em; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.w { min-width: 11em; }
+td a { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+a { color: var(--series); }
+button.link { height: auto; padding: 0; border: 0; background: none; color: var(--series); text-decoration: underline; cursor: pointer; text-align: left; }
+section { margin-top: 16px; }
+.hl { margin-top: 16px; }
+.hl h2 { font-size: 20px; margin: 0 0 2px; }
+summary { cursor: pointer; color: var(--series); font-size: 14px; width: fit-content; }
+details ul { margin: 6px 0 0; padding-left: 20px; }
+.topics { display: grid; }
+.topic { display: grid; gap: 2px; align-content: start; width: 100%; height: auto; padding: 12px 14px; border: 1px solid var(--grid); border-radius: 8px; text-align: left; line-height: 1.5; cursor: pointer; }
+.topic:hover { background: var(--wash); }
+.topic[aria-expanded=true] { border-color: var(--series); box-shadow: inset 0 0 0 1px var(--series); }
+.topic .t { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; font-weight: 600; }
+.lamp { white-space: nowrap; font-size: 14px; }
+.lamp i {font-style:normal;font-weight:700;margin-right:5px}
+.open { grid-column: 1 / -1; padding: 4px 0 10px; }
+.scale { display: block; position: relative; height: 10px; margin: 12px 0 4px; border-radius: 5px; background: var(--grid); }
+.scale .zone { position: absolute; top: 0; bottom: 0; background: var(--good); opacity: .55; border-radius: 5px; }
+.scale .me { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); }
+.data > summary { font-size: 16px; font-weight: 600; padding: 14px 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.tile { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: auto; padding: 12px 14px; text-align: left; line-height: 1.55; border: 1px solid var(--grid); border-radius: 8px; cursor: pointer; }
+.tile:hover { background: var(--wash); }
+.tile.attention { border-left: 4px solid var(--critical); }
+.tile .t { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 15px; }
+.tile .big { display: block; font-size: 22px; font-weight: 600; }
+.kinds { display: flex; gap: 8px; margin: 4px 0 0; }
+.kinds[hidden] { display: none; }
+.kinds button { cursor: pointer; padding: 0 16px; }
+.kinds button[aria-pressed=true] { border-color: var(--series); box-shadow: inset 0 -3px var(--series); font-weight: 600; }
+.empty { padding: 24px 16px; color: var(--ink-2); }
+@media (max-width: 820px) { .split { grid-template-columns: minmax(0, 1fr); } .list { max-height: 340px; } main { padding: 16px 12px 32px; } }
+header,.brand,.bar,.visit,.rowhead,.metrics,.metric,.tag,.caption {display:flex;align-items:center}
+header,.bar,.rowhead {justify-content:space-between;gap:12px}
+.brand,.visit,.tag,.caption {gap:9px}
+.mast {background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+html {scroll-padding-top:88px}
+header {padding-block:12px}
+.brand {color:var(--series)}
+.brand h1 {color:var(--ink);letter-spacing:.04em;margin:0}
+.visit {padding:10px 16px;border-radius:10px;background:var(--series);color:var(--surface);font-weight:600;text-decoration:none}
+.bar {margin:20px 0 16px;flex-wrap:wrap}
+button,summary,select {cursor:pointer}
+[hidden]{display:none!important}
+:root {--pale:color-mix(in srgb,var(--series) 8%,var(--surface));--rose:color-mix(in srgb,var(--critical) 8%,var(--surface));--amber:#875409;--critical:#ba393a;--good:#20816d;--wash:var(--pale)}
+@media(prefers-color-scheme:light){:root{--ink:#152f33;--ink-2:#53696d;--page:#f4f8f8;--grid:#e3ebeb;--series:#006f66}}
+@media(prefers-color-scheme:dark){:root{--amber:#ffd78a;--critical:#ff9494;--good:#72d6b6}}
+.card,.topic,.tile {border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 5px #14303704}
+.card {padding:22px}
+.intro section {margin:0}
+.intro section,.topic,.tiles,.tile,.head>*,.split>*,.rowhead>* {min-width:0;overflow-wrap:anywhere}
+.today {margin:12px 0;padding:4px 18px;border-radius:14px;border:1px solid var(--border);background:var(--surface);overflow-wrap:anywhere}
+#next {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px}
+#next h2 {font-size:17px;margin:0;line-height:42px}
+#nextHint {width:100%;font-size:14px;color:var(--ink-2)}
+#actions {display:flex;gap:12px;flex-wrap:wrap}
+#actions button {font-size:14px;font-weight:600;min-height:40px}
+#upcoming {list-style:none;width:100%;margin:0;padding:0}
+#upcoming>li {border-top:1px solid var(--grid)}
+#upcoming summary {width:100%;display:block;color:var(--ink)}
+#upcoming summary::-webkit-details-marker {display:none}
+.taskLine {display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;padding:5px 0}
+.taskLine strong {flex:1;min-width:0}
+.taskLine small {color:var(--ink-2);font-size:13px}
+.taskLine time {color:var(--ink-2);font-size:14px;font-variant-numeric:tabular-nums;max-width:44%}
+.taskLine time.due {color:var(--amber);font-weight:700}
+.taskLine:before {content:"";flex:none;width:7px;height:7px;background:var(--series);border-radius:50%}
+#upcoming summary .taskLine:after {content:"⌄";color:var(--series)}
+#upcoming details[open] .taskLine:after {transform:rotate(180deg)}
+#upcoming p,#upcoming ul {font-size:14px;color:var(--ink-2);margin:4px 0 10px}
+#review:not([hidden]) {padding:14px;margin:0 0 12px;background:var(--page);border-radius:12px}
+.metric small {font-size:14px;font-weight:500;margin-left:3px}
+.metrics {gap:10px;margin:16px 0;align-items:stretch}
+.metric {flex:1;min-width:0;flex-direction:column;height:auto;border:1px solid var(--border);padding:12px 4px;gap:3px;border-radius:12px;color:var(--ink-2);font-weight:500}
+.metric b {font:650 30px/1.15 system-ui;color:var(--ink)}
+.metric:hover,.metric[aria-expanded=true] {border-color:var(--series);background:var(--pale)}
+.metric.alert b,.state.bad,.state.bad i,.alert {color:var(--critical)}
+.metric.pending b,.pending,.notice {color:var(--amber)}
+.metric.ok b {color:var(--series)}
+.metric.zero,.metric.zero b {color:var(--ink-2)}
+#overview .rowhead button {font-weight:600;text-decoration:none;min-height:40px}
+#overview .rowhead button:hover {text-decoration:underline}
+#overview>.rowhead {margin-top:-6px}
+.topic {background:var(--surface);font-size:15px}
+.topic .t,.tile .t {font-size:17px;align-items:center;flex-wrap:wrap}
+.tile .t {width:100%}
+.itemDetail details summary {padding:8px 0;font-weight:600}
+.lamp,.tag {display:inline-flex;align-items:center;font-size:13px;border-radius:20px;background:var(--pale);color:var(--series);padding:4px 10px;font-weight:600}
+.lamp.attention {background:var(--rose);color:var(--critical)}
+.lamp.pending,.notice {background:color-mix(in srgb,var(--warn) 15%,var(--surface));color:var(--amber)}
+.lamp.unknown {color:var(--ink-2);background:var(--grid)}
+.notice {margin:10px 0;padding:10px 12px;border-radius:9px;font-size:14px}
+.notice a {color:inherit}
+#todo details,.extra details {padding:7px 0}
+#todo summary {font-weight:600}
+#todo .advice {margin-top:12px;border-top:1px solid var(--grid);padding-top:14px}
+#todo .advice summary {font-weight:400}
+#todo .advice>details {padding:0}
+#todo .advice .muted {margin-bottom:4px}
+#meta {margin:20px 0 12px}
+.extra summary,.data>summary {font-size:16px;font-weight:600}
+.extra details+details {border-top:1px solid var(--grid)}
+.extra .muted {margin:6px 0}
+#reportSelect {width:100%;text-overflow:ellipsis;margin:10px 0;height:44px}
+.records {list-style:none;padding:0;max-height:410px;overflow:auto;margin:4px 0}
+.records li {border-top:1px solid var(--grid);padding:12px 0;overflow-wrap:anywhere}
+.bucket summary {width:100%;padding:10px 0;color:var(--ink)}
+.bucket b {float:right}
+.bucket {border-top:1px solid var(--grid)}
+.tiles {grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr))}
+.tile {padding:16px;gap:6px}
+.tile .big {font-size:26px}
+.tile .cta {margin-top:auto;padding-top:8px;color:var(--series);font-weight:600}
+.scale {width:100%;margin:10px 0}
+.scale .me {background:var(--ink)}
+.caption {flex-wrap:wrap;font-size:14px;margin-top:6px}
+.caption strong {font-size:17px}
+.list {padding:0}
+.row .v {white-space:normal;max-width:12em;overflow-wrap:anywhere}
+.row .s {flex-wrap:wrap;gap:2px 8px}
+#detail,:is(#data,#historyPane) {overflow-wrap:anywhere}
+.itemDetail h3,#recent h3 {font-size:16px;margin:18px 0 6px}
+.itemDetail .scale {max-width:420px}
+.quick {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,162px),1fr))}
+.quick>div {background:var(--page);padding:12px;border-radius:10px}
+.quick strong {display:block;font-size:17px}
+.plot svg {touch-action:pan-y}
+.tip {max-width:min(260px,100%)}
+@media(max-width:820px){
+  main {padding:0 14px 32px}
+  .mast {position:static}
+  header {padding:12px 14px}
+  html {scroll-padding-top:12px}
+  .today {padding:3px 12px}
+  #next h2 {font-size:16px}
+  .taskLine {gap:7px;font-size:14px}
+  .taskLine time,.taskLine small {font-size:13px}
+  .filters label,.filters select,.filters input {max-width:100%;min-width:0}
+  .card:not(.list) {padding:16px}
+  .tiles {grid-template-columns:minmax(0,1fr)}
+  .topic .t,.tile .t {flex-wrap:wrap}
+  .row .v {max-width:8em}
+  :is(#data,#historyPane) .scroll table, :is(#data,#historyPane) tbody,:is(#data,#historyPane) tr,:is(#data,#historyPane) td {display:block;min-width:0;white-space:normal}
+  :is(#data,#historyPane) thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  :is(#data,#historyPane) tr {border-top:1px solid var(--grid);padding:10px 0}
+  :is(#data,#historyPane) td {display:grid;grid-template-columns:7em minmax(0,1fr);padding:3px 0;border:0;gap:8px;overflow-wrap:anywhere}
+  :is(#data,#historyPane) td:before {content:attr(data-title);color:var(--ink-2)}
+  :is(#data,#historyPane) td a {white-space:normal}
+  .filters {gap:10px}
+  select,input[type=date],input[type=search] {height:44px;font-size:16px}
+}
+@media(max-width:620px){
+  h1 {font-size:20px}
+  .brand svg {width:32px;height:32px}
+  .visit {padding:10px;font-size:13px}
+  .bar {margin:18px 0 12px;gap:8px}
+  .metrics {gap:5px;margin:12px 0}
+  .metric {font-size:14px;padding:10px 1px}
+  .metric b {font-size:clamp(19px,6vw,25px)}
+  .metric small {font-size:12px}
+  .hl h2 {font-size:18px}
+  .quick {grid-template-columns:1fr}
+  .rowhead,header {flex-wrap:wrap}
+}
+#briefGrid {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+#briefGrid>div,.coverage {background:var(--page);border-radius:12px;padding:16px;overflow-wrap:anywhere;min-width:0}
+#briefGrid h3 {margin:0 0 8px;font-size:16px;color:var(--series)}
+#briefGrid p+p {border-top:1px solid var(--grid);padding-top:7px;margin-top:7px}
+.extra {overflow-wrap:anywhere}
+#sleepTask {max-width:100%}
+#nightTable {width:100%;font-variant-numeric:tabular-nums}
+#sleepPanel textarea {margin-bottom:8px;padding:8px;color:var(--ink);background:var(--pale);border:1px solid var(--border);border-radius:8px}
+#lampPreview {max-height:22rem;overflow:auto}
+#lampPreview p {border-top:1px solid var(--grid);padding:10px 0}
+.extra details>summary {padding:5px 0}
+.extra h4 {margin:14px 0 4px}
+.extra details details summary {font-size:14px}
+#timeList {list-style:none;padding:0 8px 0 0;margin:8px 0 0;max-height:500px;overflow:auto}
+#timeList li {display:grid;grid-template-columns:14em 7em minmax(0,1fr) minmax(5em,11em);align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--grid)}
+#timeList .when {font-variant-numeric:tabular-nums;font-size:14px}
+#timeList .tag {justify-self:start}
+#timeList small {color:var(--ink-2);text-align:right}
+#timeline .filters {margin:14px 0}
+@media(max-width:820px){
+  #briefGrid {grid-template-columns:minmax(0,1fr)}
+  #timeList li {grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  #timeList li span:nth-child(3) {grid-column:1/-1}
+  #timeList small {grid-column:1/-1;text-align:left}
+  #timeline .filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #timeline input,#timeline select,#timeReset {width:100%;min-width:0;height:44px;padding:0 5px}
+  .extra table,.extra tbody,.extra tr {display:block}
+  .extra thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .extra tr {padding:10px 0;border-top:1px solid var(--grid)}
+  .extra td {display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:3px 0;border:0}
+  .extra td:before {content:attr(data-title);color:var(--ink-2)}
+}
+/* 報告詳情保留原頁搜尋、日期和捲動位置。 */
+#historyPane {color:var(--ink);background:var(--surface);width:min(820px,96vw);max-width:96vw;max-height:90dvh;border:1px solid var(--border);border-radius:18px;padding:0;overflow-wrap:anywhere;overscroll-behavior:contain}
+#historyPane::backdrop {background:rgba(10,32,35,.47)}
+body:has(#historyPane[open]) {overflow:hidden}
+#historyPane form {position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--grid);padding:12px 20px;z-index:2;color:var(--series)}
+#historyPane form button {color:var(--series);border-color:var(--series);padding:0 14px;height:42px}
+#historyBody {padding:18px 20px 26px}
+.selectedDate,.selectedRecord {background:var(--pale);color:var(--series)}
+.selectedDate {display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;font-size:14px;padding:10px 12px;margin-bottom:14px;border-radius:10px}
+.story {font-weight:600;font-size:15px;margin-top:6px}
+.itemDetail .explain {margin:4px 0 8px}
+.itemDetail .explain p {margin:3px 0 6px}
+.focusRow {background:transparent;border:0;text-align:left;font-weight:600;padding:9px 0;min-height:44px;height:auto;line-height:1.5}
+.focusRow {width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;color:var(--ink);border-top:1px solid var(--border);border-radius:0;align-items:center}
+.focusRow .muted {grid-column:1/-1;font-weight:400}
+.focusRow:hover {text-decoration:underline}
+.returned summary {font-weight:600;padding:9px 0}
+.returned .link {display:block;padding:8px 0}
+#todo summary {display:list-item;padding:5px 0}
+.muted,.notes,.row .s,.plot .tip,.filters label,.extra .muted {font-size:14px}
+.itemDetail .latest {overflow-wrap:anywhere;max-width:100%}
+.filters button,.filters select,.filters input {min-height:42px}
+.fold {margin-top:12px;color:var(--series);border:0;background:var(--pale);height:42px}
+#shortcuts {display:flex;gap:4px}
+#shortcuts>* {display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:0;border-radius:10px;background:none;color:var(--ink-2);font-weight:600;text-decoration:none;font-size:15px;padding:0 clamp(7px,1.2vw,15px)}
+#shortcuts>*:is(:hover,:focus-visible,[aria-current]) {color:var(--series);background:var(--pale)}
+#shortcuts svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:821px) and (max-width:990px){
+  #shortcuts>* {padding:0 8px}
+  #shortcuts svg {display:none}
+}
+@media(max-width:820px){
+  body {padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  html {scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  #shortcuts {position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-evenly;padding:3px 4px calc(3px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -4px 18px #142d3210;z-index:5}
+  #shortcuts>* {flex:1;flex-direction:column;gap:3px;height:58px;font-size:14px;line-height:1.25;padding:0}
+  #historyBody {padding:14px}
+  #historyPane form {padding:8px 14px}
+  .fold {width:100%;height:46px}
+  .kinds button {min-height:44px}
+  .filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters label,.filters input,.filters select,.filters button {min-width:0;width:100%;padding-inline:2px}
+  #data .filters label:first-child {grid-column:1/-1}
+  #data .filters select {font-size:14px}
+  #data .filters label:nth-child(n+4) {grid-column:1/-1}
+  .extra details>summary {min-height:36px}
+  body:has(#historyPane[open]) #shortcuts {visibility:hidden}
+}
+#digest {margin:0 0 14px}
+#digest h2 {font-size:18px;margin:0}
+#digest .rowhead {margin:0 0 6px}
+.snapshot {display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ringWrap {display:flex;align-items:center;gap:clamp(14px,3vw,36px)}
+.ring {width:clamp(114px,12vw,146px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring>div {background:var(--surface);width:77%;height:77%;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:14px}
+.ring b {font:700 29px/1.2 system-ui;font-variant-numeric:tabular-nums}
+#digest .metrics {flex:1;display:grid;gap:0;margin:0}
+#digest .metric,.barItem {display:flex;align-items:center;flex-direction:row;gap:9px;min-height:44px;height:auto;padding:4px;border:0;background:none;color:var(--ink);font-size:15px}
+#digest .metric:before {content:"";width:10px;height:10px;background:var(--tone);border-radius:50%}
+#digest .metric b {order:1;margin-left:auto;font-size:19px;color:var(--ink)}
+#digest .metric small {font-size:13px}
+#digest .metric.pending {border-top:1px dashed var(--axis);border-radius:0;color:var(--amber)}
+#digest .metric:is(:hover,[aria-expanded=true]),.barItem:hover {background:var(--pale)}
+.barItem {width:100%;text-align:left;display:grid;grid-template-columns:6.2em minmax(0,1fr) 3.5em}
+.barItem span {height:10px;border-radius:8px;background:var(--grid);overflow:hidden}
+.barItem i {display:block;height:100%;border-radius:8px}
+.barItem b {font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+.barItem:disabled {opacity:.7;cursor:default}
+#digest footer {display:flex;gap:6px 18px;flex-wrap:wrap;border-top:1px solid var(--grid);padding-top:10px;margin-top:12px;font-size:14px;color:var(--ink-2)}
+#digest footer:empty {display:none}
+#review:not([hidden]) {margin:14px 0 0}
+.wins {color:var(--series);font-weight:600}
+.today.quiet #next h2 {font-size:14px;color:var(--ink-2);font-weight:500}
+#home #overview,#home #todo {padding:8px 16px}
+#home #todo {display:flex;align-items:center;flex-wrap:wrap;gap:0 22px;margin-top:10px;font-size:15px}
+#todo .advice,#todo details[open] {width:100%}
+#todo .advice {padding:0;margin:0}
+#overview h2,#highlights h2 {font-size:17px}
+#overview .focusRow {grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding:6px 0}
+#overview .focusRow .muted {grid-column:auto}
+#overview details summary {padding:6px 0}
+#highlights {margin:16px 0}
+#highlights .topics {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+#highlights .topic {padding:12px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#highlights .topic .t {font-size:15px;gap:5px}
+#highlights .topic .lamp {padding:2px 6px;font-size:12px}
+.strip {display:flex;gap:2px;height:6px;border-radius:5px;overflow:hidden;margin-top:auto}
+.topicNote {font-size:13px;color:var(--amber)}
+#trends:not([open]),#brief:not([open]),.extra>.card:not(:has(details[open])) {padding:0 16px;margin:10px 0}
+:is(#brief,#trends):not([open])>summary,.extra>.card>details>summary {font-size:15px;line-height:24px;padding:10px 0;width:100%}
+.extra>.card>details {padding:0}
+#meta {margin:4px 0}
+@media(max-width:950px){
+  #highlights .topics {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #highlights .topic {padding:10px}
+  #overview .focusRow {grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+  #overview .focusRow .muted {grid-column:1/-1}
+  #home #todo {gap:0 12px}
+}
+@media(max-width:820px){
+  .snapshot {grid-template-columns:minmax(0,1fr);gap:14px}
+  #digest {padding:16px}
+  .ringWrap {gap:18px}
+  #digest .rowhead {flex-wrap:wrap;gap:4px}
+  #digest .metric,.barItem {font-size:14px}
+}
+.nextLinks {display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap}
+.nextLinks a,.nextLinks button.link,button.trackShortcut {padding:10px 0;min-height:44px;height:auto;color:var(--series);font-size:15px;font-weight:600}
+.trendSet,.annual,#byReport {background:var(--page);border-radius:12px;padding:8px 14px;margin:10px 0}
+.trendSet summary,.annual summary,#byReport summary {padding:5px 0}
+#trends,#brief,.trendSet,#timeline,#tracking,#sleepPanel {scroll-margin-top:90px}
+#trends>summary,#brief>summary {font-size:18px}
+#trends .focusRow .muted:first-of-type {color:var(--ink)}
+.annual b {display:block}
+#pageTitle {font-size:22px;margin:0}
+#settingsButton {background:transparent;border:0;color:var(--ink-2);min-height:42px}
+#settings {background:var(--surface);color:var(--ink);border:1px solid var(--grid);width:min(94vw,480px);border-radius:16px;padding:22px}
+#settings>*+* {margin-top:16px}
+#settings::backdrop {background:#10232988}
+.page,.page>* {min-width:0}
+.page .rowhead {flex-wrap:wrap;gap:8px}
+.page summary,.page button,#settings button {cursor:pointer}
+.page select {max-width:100%}
+#data>.card,#follow>.card,#daily>.card {margin:12px 0}
+#data>.card>summary,#follow summary {font-weight:600;font-size:16px;padding:6px 0}
+#data .filters {margin:12px 0}
+#data .filters input {max-width:180px}
+#pins button,.pin {min-height:40px;color:var(--series);background:var(--pale);border:1px solid var(--border)}
+#pins {gap:6px}
+#overview .focusRow,.changeRow {grid-template-columns:minmax(0,1fr) 88px auto auto}
+.changeRow {grid-template-columns:minmax(0,1fr) 88px auto;gap:3px 14px}
+.spark {width:88px;height:32px;text-align:center;color:var(--series)}
+#distribution {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:10px 0}
+#distribution button {grid-template-columns:8.5em minmax(0,1fr) 3.5em}
+#trends .trendSet {background:var(--surface);padding:10px 18px}
+#trends .trendSet summary {font-size:16px;font-weight:600;width:100%}
+#wins:not(:empty) {padding:10px 14px;margin-top:12px;background:var(--pale);border-radius:10px}
+#taskStats button {background:var(--surface);gap:0}
+#taskStats button[aria-pressed=true] {border-color:var(--series);background:var(--pale)}
+#follow h2,#measurements h2 {margin:0}
+#taskPanel details>summary {font-size:16px}
+#measurements .reading {display:block;font-size:24px;margin-top:12px}
+.seriesPlot {display:block;width:100%;max-height:165px;color:var(--series);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 33%;margin:10px auto}
+#nightChart {max-height:350px;overflow:auto;margin:10px 0}
+.night summary,.nightAxis {display:grid;grid-template-columns:68px 1fr 100px;gap:8px;align-items:center;width:100%;min-height:40px;font-size:14px;color:var(--ink)}
+.nightAxis {display:flex;justify-content:space-between;padding:0 108px 0 76px;color:var(--ink-2);font-size:12px;min-height:24px}
+.night summary span:last-child {text-align:right}
+.lane {height:12px;position:relative;overflow:hidden;border-radius:6px;background:var(--grid)}
+.lane i {position:absolute;height:100%;border-radius:6px;background:var(--series)}
+.estimated .lane i {background:var(--amber)}
+#nightStats {margin:6px 0}
+#daily details[open] .filters {margin:8px 0}
+@media(max-width:820px){
+  #distribution {grid-template-columns:1fr}
+  #overview .focusRow,.changeRow {grid-template-columns:minmax(0,1fr) 65px auto;gap:2px 7px}
+  #overview .focusRow .muted {grid-column:1/-1}
+  .spark {width:65px}
+  #taskStats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #taskStats .metric {min-height:70px}
+  #data .filters label:nth-child(n+4) {grid-column:auto}
+  #data .filters input {max-width:none}
+  #scope {margin:6px 0 12px}
+  .night summary {grid-template-columns:60px 1fr 86px;font-size:13px}
+  .nightAxis {padding:0 92px 0 66px;white-space:nowrap}
+}
+#distribution button[aria-pressed=true] {background:var(--pale)}
+.quickFind {display:flex;gap:10px;align-items:end;margin:14px 0}
+.quickFind label {display:grid;gap:4px;color:var(--ink-2);font-size:14px;flex:1;min-width:0}
+.quickFind :is(select,input,button) {min-width:0;height:42px}
+#measurements {padding:18px}
+#dailyTabs {gap:6px}
+#dailyTabs button {flex:1;min-height:44px;padding:0 6px}
+#trends {padding:0}
+#trends>details,#follow>section {padding:16px}
+@media(min-width:1100px){
+  #home {display:grid;grid-template-columns:1.65fr 1fr;align-items:start;gap:14px}
+  #home>* {min-width:0;margin:0}
+  #scope {margin:8px 0}
+  #home .intro {grid-column:1}
+  #home #highlights {grid-column:2}
+  #home #highlights .topics {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #home .intro:has(#overview[hidden])+#highlights {grid-column:1/-1}
+  #home #highlights .tiles {grid-template-columns:1fr}
+  #home .intro:has(#overview[hidden]) {display:none}
+  #home .today {grid-column:2;grid-row:1}
+  #home #digest {grid-column:1;grid-row:1;padding:16px}
+  #home .snapshot {gap:20px}
+  #home .ringWrap {gap:12px}
+  #home .ring {width:114px}
+  #home #digest .rowhead {flex-wrap:wrap}
+  #home #digest .muted {font-size:13px}
+  #home #digest .metric {gap:5px}
+  #home:has(#digest[hidden]) .today {grid-column:1/-1}
+  #home:has(#review:not([hidden])) {display:block}
+  #home:has(#review:not([hidden]))>* {margin-bottom:12px}
+  #home #highlights .topic {padding:10px}
+  #home #highlights .topic .t {font-size:14px}
+}
+@media(max-width:820px){
+  .quickFind {display:grid;grid-template-columns:1fr 1fr}
+  #home .today #actions {gap:8px}
+  #data .summary {font-size:14px;gap:6px 12px}
+  #daily .card {min-width:0}
+  #trends .rowhead {gap:8px}
+  #trends .rowhead h2 {margin:0}
+  #distribution button {grid-template-columns:8em minmax(0,1fr) 3.2em}
+}
+</style>
+</head>
+<body>
+<div class="mast">
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" width="42" height="42" aria-hidden="true">
+      <rect width="40" height="40" rx="13" fill="currentColor"/>
+      <path d="M6 21h7l4-10 6 18 4-11 2 3h5" fill="none" stroke="var(--surface)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg><h1>健康中樞</h1></div>
+    <nav id="shortcuts" aria-label="快速前往">
+      <button data-jump="home"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>總覽</button>
+      <button data-jump="trends"><svg viewBox="0 0 24 24"><path d="M2 18l7-8 4 4 8-9m-7 0h7v7"/></svg>變化</button>
+      <button data-jump="data"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg>數據</button>
+      <button data-jump="daily"><svg viewBox="0 0 24 24"><path d="M7 3v4m10-4v4M3 10h18M3 5h18v16H3ZM7 14h2m3 0h2m-7 3h2"/></svg>日常</button>
+      <button data-jump="follow"><svg viewBox="0 0 24 24"><path d="M3 6l2 2 4-5m-6 9 2 2 4-5m-6 9 2 2 4-5m3-9h9m-9 6h9m-9 6h9"/></svg>追蹤</button>
+    </nav>
+    <a href="visit.html" class="visit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/></svg>就診摘要與列印</a>
+  </header>
+</div>
+<main>
+  <div class="bar" id="scope">
+    <div class="rowhead"><h2 id="pageTitle" tabindex="-1">健康總覽</h2>
+      <button type="button" id="settingsButton" aria-label="設定與備份">⚙ 設定</button></div>
+    <p class="muted" id="period"></p>
+  </div>
+  <section id="home" class="page">
+    <section id="digest" class="card" hidden></section>
+    <section class="today" aria-labelledby="nextTitle">
+      <div id="next">
+        <h2 id="nextTitle" tabindex="-1"></h2>
+        <div id="actions"></div>
+        <p id="nextHint" hidden></p>
+        <ol id="upcoming" aria-label="現在要做的事"></ol>
+      </div>
+    </section>
+    <div class="intro">
+      <section class="card hl" id="overview">
+        <div class="rowhead">
+          <h2>優先留意</h2>
+          <button type="button" class="link" id="seeTopics">身體各部分 ↓</button>
+        </div>
+      </section>
+    </div>
+    <section class="hl" id="highlights" tabindex="-1"></section>
+  </section>
+  <section class="page" id="trends" hidden>
+    <div class="card">
+      <div class="rowhead"><h2>變化分布</h2><select id="compareRange" aria-label="比較基準">
+        <option value="previous">與前次相比</option><option value="annual">與約一年前相比</option>
+        <option value="triennial">與約三年前相比</option><option value="earliest">與最早可比紀錄相比</option>
+      </select></div>
+      <div id="distribution"></div><p class="muted" id="compareHint"></p>
+      <div id="wins" class="wins"></div>
+    </div>
+    <div id="trendList"></div>
+  <details class="card" id="brief" hidden>
+    <summary>一頁健康摘要</summary><p class="muted">各項檢查日期可能不同。</p>
+    <p class="muted" id="meta"></p>
+    <div id="briefGrid"></div>
+    <a href="健康分析報告.md">開啟完整分析報告（Markdown）</a>
+  </details>
+  </section>
+  <section id="follow" class="page extra" hidden>
+    <div id="taskStats" class="metrics"></div>
+    <section class="card" id="todo"></section>
+    <div id="taskPanel" class="card"></div>
+  </section>
+  <section id="daily" class="extra page" hidden>
+    <div class="kinds" id="dailyTabs" role="group" aria-label="日常分類"></div>
+    <section class="card" id="measurements" hidden></section>
+    <section class="card" id="sleepCard" hidden>
+      <details id="sleepPanel" open>
+        <summary>睡眠紀錄<span id="lampCount"></span></summary>
+
+        <p class="muted">依起床日排列。「估」為估算，檯燈關閉不代表睡著。</p>
+        <div class="filters">
+          <label>顯示範圍 <select id="nightRange"><option value="7">最近 7 天</option><option value="30">最近 30 天</option><option value="0">全部</option></select></label>
+          <label>資料來源 <select id="nightSource"><option value="">全部來源</option><option>檯燈估算</option></select></label>
+        </div>
+        <h4 id="nightStats" aria-live="polite"></h4>
+        <select id="sleepMode" aria-label="睡眠圖表"><option value="hours">睡眠時長</option><option value="schedule">入睡到起床</option><option value="wakes">夜醒次數</option></select>
+        <div id="nightChart"></div>
+        <details><summary>逐晚數據</summary>
+        <table id="nightTable"><thead><tr><th>起床日</th><th>準備入睡</th><th>夜醒與再睡</th><th>準備起床</th><th>醒著</th><th>睡眠時長</th><th>來源</th></tr></thead><tbody></tbody></table>
+        </details>
+        <details><summary>核對檯燈開關紀錄</summary><p id="lampState"></p>
+          <p class="muted">檯燈日誌（選配）· 每次重建時更新。前一天 18 時至當天中午前，最後開燈算起床，中間每段開燈算夜醒。只有關、開兩筆算夜醒 0 次。預覽不計入統計。</p>
+          <div id="lampPreview"></div>
+        </details>
+        <details><summary>交給本機助理</summary>
+        <label>選擇任務 <select id="sleepTask">
+          <option>重新讀取檯燈日誌並列出核對表，等我確認後再匯入。</option>
+          <option>整理最近 30 天的睡眠與夜醒，分開列出檯燈估算及自行回報。</option>
+          <option>對照最近一次檢驗前 7 天的睡眠、用藥與生活紀錄，標明來源及缺漏。</option>
+        </select></label>
+        <p class="muted">將下方文字交給本機健康助理。這個離線頁面不會傳送資料。</p>
+        <textarea id="sleepPrompt" aria-label="助理指令" readonly rows="3" style="width:100%;font:inherit"></textarea>
+        <button type="button" id="selectPrompt">選取指令</button>
+        </details>
+        <button type="button" id="openLife">查看生活時間軸</button>
+      </details>
+    </section>
+    <!--EXTRA-->
+  </section>
+  <section class="page data" id="data" hidden>
+  <div id="pins" class="nextLinks"></div>
+  <details id="byReport" hidden><summary>依檢查報告查看</summary><div id="recent"></div></details>
+
+  <div class="kinds" id="kinds" role="group" aria-label="數據來源"></div>
+  <div class="quickFind">
+    <label>檢驗項目<input type="search" id="search" placeholder="例如 LDL、血糖"></label>
+    <label>身體部位<select id="bodyPart"><option value="">全部部位</option></select></label>
+    <button id="moreFilters" aria-expanded="false" aria-controls="advanced">進階篩選</button>
+    <button id="resetFilters" type="button">清除篩選</button>
+  </div>
+  <div class="filters" id="advanced" hidden>
+    <label>期間
+      <select id="preset">
+        <option value="all">全部</option><option value="1">近 1 年</option><option value="3">近 3 年</option>
+        <option value="5">近 5 年</option><option value="custom">自訂</option>
+      </select></label>
+    <label>開始日期<input type="date" id="from"></label>
+    <label>結束日期<input type="date" id="to"></label>
+    <label>分類<select id="category"><option value="">全部分類</option></select></label>
+    <label>結果狀態<select id="resultFilter">
+        <option value="">全部項目</option><option value="latest">最近一次需留意</option>
+        <option value="ever">期間內曾需留意</option>
+      </select></label>
+  </div>
+
+  <div class="summary" id="summary" aria-live="polite"></div>
+  <div class="split">
+    <nav class="card list" id="list" aria-label="檢驗項目"></nav>
+    <div class="card itemDetail" id="detail"></div>
+  </div>
+  <details class="card"><summary>異常紀錄</summary><div class="scroll" id="abnormal"></div></details>
+  <details class="card"><summary>報告與院所註記</summary><div class="scroll" id="reports"></div></details>
+  </section>
+  <p class="muted" style="margin-top:12px">依報告參考範圍整理，僅供就醫討論。</p>
+</main>
+<dialog id="settings" aria-label="設定與備份">
+  <form method="dialog" class="rowhead"><b>設定與備份</b><button>關閉</button></form>
+  <p class="muted">收藏只存於本機瀏覽器，可隨時移除。</p>
+  <button id="clearPins">清除收藏</button>
+</dialog>
+<dialog id="historyPane" aria-labelledby="historyHeading">
+  <form method="dialog" class="rowhead">
+    <b id="historyHeading">歷次紀錄</b><button autofocus>關閉並返回</button>
+  </form>
+  <div id="historyBody" class="itemDetail"></div>
+</dialog>
+
+<script>
+const DATA = /*DATA*/null;
+const STATUS = { H: ["▲", "偏高"], L: ["▼", "偏低"], A: ["●", "院所標記"], N: ["", "參考區間內"], "": ["", "無法判斷"] };
+const $ = id => document.getElementById(id);
+const highlights = new Map(DATA.groups.flatMap(([k])=>DATA.highlights[k].map(card=>[card.id,card])));
+const bad = pt => !pt.unclear && "HLA".includes(pt.status) && pt.status !== "";
+const dateText = pt => pt.date ? pt.date + "（" + pt.date_kind + "日）" : "日期不明";
+const withUnit = pt => pt.value ? pt.value + (pt.unit ? " " + pt.unit : "") : "無數值";
+
+// 一律用 textContent 放入資料，不把報告內容當成網頁標籤
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in node ? node[k] = v : node.setAttribute(k, v);
+  node.append(...kids.filter(k => k !== null && k !== undefined));
+  return node;
+}
+function svg(tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function state(pt) {
+  if (pt.unclear) return el("span", { className: "state" }, "待確認");
+  const [icon, label] = pt.status ? STATUS[pt.status] : ["", "無法判斷"];
+  const node = el("span", { className: "state" + (bad(pt) ? " bad" : "") });
+  if (icon) node.append(el("i", {}, icon));
+  node.append(label);
+  return node;
+}
+function outsidePeriod(pt,item) {
+  return !!(item && pt.change && pt.change.prev_date < item.points[0].date);
+}
+function changeText(pt, full, item) {
+  const c = pt.change;
+  if (pt.unclear) return "未列入趨勢";
+  if (!c) return "首次紀錄";
+  const note = outsidePeriod(pt,item) ? "（前次在期間外）" : "";
+  if (!c.diff) return c.reason + note;
+  if (!full) return "較前次" + difference(pt) + note;
+  const base = c.diff === "0" ? "持平" : c.diff + (full && c.pct ? `（${c.pct}）` : "");
+  return base + (c.caution ? "＊" : "") + note + (c.comparable ? "" : "（僅比較數值）");
+}
+function table(headers, rows) {
+  return el("table", {}, el("thead", {}, el("tr", {}, ...headers.map(h => el("th", { scope: "col" }, h)))),
+    el("tbody", {}, ...rows.map(cells => el("tr", {}, ...cells.map((c,i) => { const td = c instanceof Node && c.tagName === "TD" ? c : el("td", {}, c); td.dataset.title=headers[i]; return td; })))));
+}
+const source = pt => el("a", { href: pt.source, target: "_blank", rel: "noopener", title:pt.id }, pt.report);
+const byId = new Map(DATA.items.flatMap(item => item.points.map(pt => [pt.id, {item, pt}])));
+const yearAgo = new Date();
+yearAgo.setFullYear(yearAgo.getFullYear()-1);
+const ageText = p => p.date && new Date(p.date+"T00:00:00") < yearAgo ? " · 已滿一年" : "";
+const muted = (...args) => el("div", {className:"muted"}, ...args);
+const origin = p => muted(dateText(p), " · ", p.facility || "院所未註明", " · ", source(p), ageText(p));
+const newer = (item,p) => !p.unclear && item.points.at(-1).unclear && item.points.at(-1) !== p;
+function notice(item,p) {
+  if (!newer(item,p)) return null;
+  const next = item.points.at(-1);
+  return el("div",{className:"notice"},"最新一筆待確認，以下顯示上次已確認的結果。",origin(next));
+}
+const changes = {new:"這次才超出或被標記",ongoing:"連續兩次超出或被標記",recovered:"回到範圍內",stable:"兩次都在範圍內",
+  first:"首次紀錄",unknown:"無法比較狀態",pending:"待確認，未列入趨勢"};
+function difference(p) {
+  const diff=p.change.diff;
+  return diff==="0" ? "持平" : (diff.startsWith("-")?"減少 ":"增加 ")+diff.slice(1)+" "+p.unit;
+}
+function story(p) {
+  if (p.unclear) return "這筆待確認，未列入趨勢。";
+  const c=p.change;
+  const label = p.status==="H"?"偏高":p.status==="L"?"偏低":p.status==="A"?"有院所標記":p.status==="N"?"在範圍內":"缺少判讀依據";
+  if (!c) return "首次紀錄，這次"+label+"。";
+  if (!c.diff) return c.comparable ? changes[p.group]+"。"+c.reason+"。" : c.reason+"。";
+  const delta = "較前次"+difference(p)+(c.direction && c.diff!=="0"?"，"+c.direction:"");
+  if (!c.comparable) return delta+"。"+c.reason+"。";
+  const result=p.group==="recovered"?"已回到範圍內":p.group==="stable"?"兩次都在範圍內":
+    (p.group==="ongoing"?"這次仍":"這次")+label;
+  return delta+"，"+result+"。";
+}
+function comparison(p,item) {
+  const c=p.change;
+  if (!c) return el("p",{className:"story"},story(p));
+  const prev=byId.get(c.prev_id).pt;
+  return el("div",{},el("p",{className:"story"},story(p)),
+    muted(outsidePeriod(p,item)?el("b",{className:"pending"},"前次在所選期間外　"):"前次 ",
+      withUnit(prev)," · ",dateText(prev)," · ",prev.facility || "院所未註明"," · ",source(prev)),
+    c.caution ? muted(c.caution,"，差值僅供參考。") : null);
+}
+function explanation(item,p) {
+  const title=item.plain || "這項檢查尚無白話說明，可參考報告原文。";
+  return el("details",{className:"explain"},el("summary",{},"檢查說明與專業資料"),
+    item.plain?null:el("p",{},title),muted("報告名稱　"+p.raw_name+" · "+(p.specimen || "檢體未註明")+" · "+(p.method || "方法未註明")),
+    muted("參考範圍是這份報告列出的判讀標準。超出範圍或有院所標記的項目會列為需留意。"));
+}
+
+// 單位的次方改成一般人看得懂的寫法
+for (const o of [...DATA.items.flatMap(i => i.points), ...DATA.groups.flatMap(([g]) => DATA.highlights[g])])
+  o.unit = o.unit.replace("^2", "²").replace("^3", "³").replace("^6", "⁶");
+let selected = null, kind = DATA.items[0]?.kind ?? "lab";
+const kindList = Object.keys(DATA.kinds).filter(k => DATA.reports.some(r => r.kind === k));
+function setKind(k) {
+  kind = k;
+  $("kinds").hidden = kindList.length < 2;
+  $("kinds").replaceChildren(...kindList.map(v => {
+    const b = el("button", { type: "button", onclick: () => { setKind(v); render(); $("kinds").querySelector("[aria-pressed=true]").focus(); } },
+      `${DATA.kinds[v]}（${DATA.reports.filter(r => r.kind === v).length} 份）`);
+    b.setAttribute("aria-pressed", v === k);
+    return b;
+  }));
+  $("category").replaceChildren(el("option", { value: "" }, "全部分類"),
+    ...[...new Set(DATA.items.filter(i => i.kind === k).map(i => i.category))].map(c => el("option", { value: c }, c)));
+}
+
+function view() {
+  const from = $("from").value, to = $("to").value, cat = $("category").value;
+  const q = $("search").value.trim().toLowerCase();
+  const inRange = d => (!from || d >= from) && (!to || d <= to);
+  const items = DATA.items
+    .filter(i => i.kind === kind)
+    .filter(i => !cat || i.category === cat)
+    .filter(i => !$("bodyPart").value || i.topic===$("bodyPart").value)
+    .filter(i => !q || [i.name, i.key, ...i.points.map(p => p.raw_name)].some(t => t.toLowerCase().includes(q)))
+    .map(i => ({ ...i, points: i.points.filter(p => inRange(p.date)) }))
+    .filter(i => i.points.length && ($("resultFilter").value==="latest" ? bad(lastOf(i)) :
+      $("resultFilter").value==="ever" ? i.points.some(bad) : true));
+  return { items, reports: DATA.reports.filter(r => r.kind === kind && inRange(r.date)) };
+}
+const lastOf = item => item.points.filter(p => !p.unclear).at(-1) || item.points.at(-1);
+
+let dataWidth=0;
+function render() {
+  dataWidth=innerWidth;
+  const { items, reports } = view();
+  const count=["category","resultFilter","from","to"].filter(id=>$(id).value).length;
+  $("moreFilters").textContent="進階篩選"+(count?" · "+count:"");
+  if (!items.some(i => i.key === selected)) selected = (items.find(i => bad(lastOf(i))) || items[0])?.key ?? null;
+
+  const points = items.flatMap(i => i.points);
+  const nowBad = items.filter(i => bad(lastOf(i)));
+  const stat = (label, value) => el("span", {}, label + " ", el("b", {}, value));
+  $("summary").replaceChildren(
+    stat("檢驗項目", items.length + " 項"), stat("結果", points.length + " 筆"),
+    stat("需留意",nowBad.length+" 項"),
+    stat("待確認", points.filter(p => p.unclear).length + " 筆"));
+
+  if ($("from").value && $("to").value && $("from").value > $("to").value)
+    $("summary").replaceChildren(el("span",{className:"alert"},"結束日期不能早於開始日期。"));
+  const list = $("list"), top = list.scrollTop;
+  list.replaceChildren();
+  let group = null;
+  for (const item of items) {
+    if (item.category !== group) list.append(el("div", { className: "group" }, group = item.category));
+    const pt = lastOf(item);
+    const row = el("button", { type: "button", className: "row" },
+      el("span", {}, displayName(item)), el("span", { className: "v" }, withUnit(pt)),
+      el("span", { className: "s" }, state(pt), el("span", {}, changeText(pt, false,item))),
+      el("span", {className:"s"},dateText(pt), newer(item,pt) ? el("span",{className:"pending"},"另有待確認") : null));
+    row.setAttribute("aria-pressed", item.key === selected);
+    row.dataset.key = item.key;
+    row.onclick = () => { selected = item.key; render(); [...list.querySelectorAll(".row")].find(r => r.dataset.key === selected)?.focus({ preventScroll: true }); if (innerWidth <= 820) $("detail").scrollIntoView({block:"start"}); };
+    list.append(row);
+  }
+  if (!items.length) list.append(el("p", { className: "empty" }, "沒有符合條件的項目，請放寬篩選。"));
+  list.scrollTop = top;
+  const cur = list.querySelector("[aria-pressed=true]");  // 選取的項目要看得到
+  if (cur && (cur.offsetTop < list.scrollTop + 40 || cur.offsetTop + cur.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = cur.offsetTop - 60;
+  renderDetail(items.find(i => i.key === selected));
+  renderAbnormal(items);
+  renderReports(reports);
+}
+
+function renderDetail(item,box=$("detail"),focus=null) {
+  box.replaceChildren();
+  if (!item) return box.append(el("p", { className: "muted" }, DATA.items.length ? "沒有可顯示的項目。" : "還沒有已匯入的報告。"));
+  const pt = focus || lastOf(item);
+  if (focus) box.append(el("div",{className:"selectedDate"},
+    el("b",{},"選取的紀錄"),dateText(pt),pt.report));
+  box.append(el("div",{className:"head"},el("h2",{},item.name),pinButton(item),el("span",{className:"tag"},DATA.kinds[item.kind])),
+    item.plain?muted(item.plain):"",explanation(item,pt), pt===lastOf(item) ? notice(item,pt) || "" : "",
+    el("div",{className:"caption"},el("span",{className:"latest"},withUnit(pt)),state(pt),pt.distance),
+    origin(pt),scale(pt) || "",el("p",{},"參考範圍 " + pt.range),comparison(pt,item));
+  if (focus?.unclear) box.append(el("p",{className:"notice"},pt.note || "請對照原圖確認。"));
+  const card=highlights.get(pt.id);
+  if (card && pt===lastOf(item) && item.points.length===byId.get(pt.id).item.points.length) {
+    const notes=card.lines.filter(s=>s.startsWith("已連續") || s.startsWith("對照") || s.startsWith("先前"));
+    if (notes.length) box.append(...notes.map(s=>muted(s)));
+  }
+  if(!pt.unclear && pt===byId.get(pt.id).item.points.filter(p=>!p.unclear).at(-1)){
+    const annual=item.trend?.annual;
+    const section=el("details",{className:"annual"},el("summary",{},"與約一年前相比"+(annual?" · "+difference({change:annual,unit:pt.unit}):"")));
+    if(annual){
+      const base=byId.get(annual.prev_id).pt;
+      section.append(el("div",{},el("b",{},withUnit(base)+" → "+withUnit(pt)),state(base)," → ",state(pt),
+        annual.direction?muted(annual.direction):null,origin(base),annual.caution?muted(annual.caution+"，差值僅供參考。"):null));
+    } else section.append(muted(item.trend?.annual_reason || "資料不足"));
+    if(annual && !item.points.some(p=>p.id===annual.prev_id)) section.append(muted("對照紀錄在所選期間外。"));
+    section.append(muted("以這次檢查往前一年，選前後 45 天內最近的一筆。只比較連續且條件相同的紀錄。"));
+    if(item.trend) box.append(section);
+    box.append(el("div",{className:"nextLinks"},trackButton("詢問「"+item.name+"」的結果",dateText(pt)+" · "+STATUS[pt.status][1],pt.report),visitLink(pt)));
+  }
+  const confirmed = item.points.filter(p=>!p.unclear);
+  const valid = confirmed.filter(p=>p.num!==null && p.date);
+  for (const unit of new Set(valid.map(p=>p.unit))) {
+    const pts = valid.filter(p=>p.unit===unit);
+    if (pts.length < 2) {
+      box.append(muted("所選期間只有一筆數值（"+(unit || "未註明單位")+"），不繪製趨勢線。"));
+      continue;
+    }
+    box.append(el("h3",{},"歷次變化 · "+(unit || "未註明單位")),
+      muted("點選資料點看來源。底色是參考範圍，空心點只表示界限。"),
+      chart(item,pts,box,focus));
+  }
+  const notes = new Set();
+  for (const p of item.points) {
+    if (p.unclear) notes.add(`${p.date} 的資料待確認，未列入趨勢。`);
+    else if (p.change && !p.change.linked) notes.add(`※ ${p.change.prev_date} 與 ${p.date}：${p.change.reason}。`);
+    if (p!==pt && p.change?.linked && !p.change.comparable) notes.add(p.change.reason+"。");
+    if (p.change?.caution) notes.add(`＊ ${p.change.caution}，差值僅供參考。`);
+    if (p.date_kind === "報告") notes.add("報告沒有印採檢日期，改用報告日期。");
+  }
+  if (notes.size) box.append(el("ul", { className: "notes" }, ...[...notes].map(n => el("li", {}, n))));
+
+  if (confirmed.length>1) {
+    box.append(el("h3",{},confirmed.length<3?"最近兩筆已確認紀錄":"最近三筆已確認紀錄"),
+      el("div",{className:"quick"},...confirmed.slice(-3).reverse().map(p=>
+        el("div",{},el("strong",{},withUnit(p)),state(p),origin(p),muted(changeText(p,false,item))))));
+  }
+  const wrap = el("details", {className:"scroll", style:"margin-top:16px"});
+  const filtered=item.points.length!==byId.get(pt.id).item.points.length;
+  wrap.append(el("summary",{},(filtered?"期間內紀錄與來源":"完整紀錄與來源")+"（"+item.points.length+" 筆）"));
+  wrap.append(table(["日期", "結果", "參考區間", "狀態", "與前次相比", "院所", "原始報告"],
+    [...item.points].reverse().map(p => [
+      el("td", { className: "n" }, dateText(p)), el("td", { className: "n" }, withUnit(p)), el("td", { className: "n" }, p.ref || "—"),
+      state(p), el("td", { className: "w" }, changeText(p, true,item)), p.facility || "—", source(p)])));
+  if (focus) {
+    const i=item.points.indexOf(focus);
+    const row=wrap.querySelector("tbody").rows[item.points.length-1-i];
+    row.className="selectedRecord";
+    row.cells[0].prepend(el("b",{},"所選　"));
+  }
+  box.append(wrap);
+}
+
+function ticks(lo, hi) {
+  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(10));
+  return out;
+}
+
+function chart(item, pts, box, focus) {
+  const W = Math.max(280, box.clientWidth - (focus ? 0 : 36)), H = 280, L = W<450?41:56, R = W<450?72:92, T = 26, B = 34;
+  const wrap = el("div", { className: "plot" });
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: 0,
+    "aria-label": `${item.name}歷史趨勢，${pts.length} 筆，${pts[0].date} 到 ${pts.at(-1).date}。左右鍵可逐點查看，完整數值在下方表格。` });
+  wrap.append(root);
+  const num = v => v === null ? null : +v;
+  const vals = pts.flatMap(p => [num(p.num), num(p.low), num(p.high)]).filter(v => v !== null);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo || Math.abs(hi) || 1) * 0.12;
+  lo = lo >= 0 ? Math.max(0, lo - pad) : lo - pad; hi += pad;
+  const t = p => Date.parse(p.date);
+  let t0 = t(pts[0]), t1 = t(pts.at(-1));
+  if (t0 === t1) { t0 -= 864e5 * 30; t1 += 864e5 * 30; }
+  const inset = W < 450 ? 16 : 36;
+  const x = p => L + inset + (t(p) - t0) / (t1 - t0) * (W - L - R - 2 * inset);
+  const y = v => H - B - (v - lo) / (hi - lo) * (H - T - B);
+
+  for (const v of ticks(lo, hi)) {
+    root.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--grid)" }));
+    root.append(svg("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, v.toLocaleString("en-US", { maximumFractionDigits: 6 })));
+  }
+  root.append(svg("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "var(--axis)" }));
+  let lastX = -1e9;
+  for (const p of pts) {
+    if (x(p) - lastX < 84 || (p !== pts.at(-1) && x(pts.at(-1))-x(p)<84)) continue;
+    root.append(svg("text", { x: x(p), y: H - B + 20, "text-anchor": "middle" }, p.date));
+    lastX = x(p);
+  }
+
+  // 參考線只畫在該參考區間適用的時段
+  const runs = [];
+  for (const p of pts) {
+    const key = p.low + "|" + p.high;
+    runs.at(-1)?.key === key ? runs.at(-1).pts.push(p) : runs.push({ key, pts: [p] });
+  }
+  runs.forEach((run, i) => {
+    const before = runs[i - 1]?.pts.at(-1), after = runs[i + 1]?.pts[0];
+    const x1 = before ? (x(before) + x(run.pts[0])) / 2 : L, x2 = after ? (x(run.pts.at(-1)) + x(after)) / 2 : W - R;
+    const low = num(run.pts[0].low), high = num(run.pts[0].high);
+    if (low !== null || high !== null) {
+      root.append(svg("rect",{x:x1,y:y(high ?? hi),width:x2-x1,height:Math.max(0,y(low ?? lo)-y(high ?? hi)),fill:"var(--good)",opacity:0.10}));
+    }
+    for (const [side, name] of [["low", "下限"], ["high", "上限"]]) {
+      const v = num(run.pts[0][side]);
+      if (v === null || (side === "low" && v === 0)) continue;
+      root.append(svg("line", { x1, x2, y1: y(v), y2: y(v), stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+      // 較早時段的文字只在數值不同且放得下時才寫，避免疊字；完整區間在下方表格
+      if (after && (x2 - x1 < 90 || v === num(runs.at(-1).pts[0][side]))) continue;
+      root.append(svg("text", after ? { x: x2 - 4, y: y(v) - 6, "text-anchor": "end" } : { x: W - R + 6, y: y(v) + 4 }, `${name} ${run.pts[0][side]}`));
+    }
+  });
+
+  // 只有相鄰兩次可比較時才連線；pts 與 item.points 的前一筆必須是同一筆
+  const all = item.points.filter(p => !p.unclear);
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].op || pts[i - 1].op || !pts[i].change?.linked || all[all.indexOf(pts[i]) - 1] !== pts[i - 1]) continue;
+    root.append(svg("line", { x1: x(pts[i - 1]), y1: y(num(pts[i - 1].num)), x2: x(pts[i]), y2: y(num(pts[i].num)), stroke: "var(--series)", "stroke-width": 2, "stroke-linecap": "round" }));
+  }
+  const cross = svg("line", { y1: T, y2: H - B, stroke: "var(--axis)", visibility: "hidden" });
+  root.append(cross);
+  for (const p of pts) {
+    const color = bad(p) ? "var(--critical)" : "var(--series)";
+    const cy = y(num(p.num));
+    if (p.change && !p.change.linked && p !== pts[0]) {
+      const marker = svg("text",{x:x(p),y:14,"text-anchor":"middle"},"※");
+      marker.append(svg("title",{},p.change.reason));
+      root.append(marker);
+    }
+    root.append(svg("circle", { cx: x(p), cy, r: 7, fill: "var(--surface)" }));
+    root.append(svg("circle", p.op ? { cx: x(p), cy, r: 4, fill: "var(--surface)", stroke: color, "stroke-width": 2 } : { cx: x(p), cy, r: 5, fill: color }));
+  }
+  const picked=pts.indexOf(focus);
+  if (picked>=0) {
+    root.append(svg("circle",{class:"picked",cx:x(focus),cy:y(num(focus.num)),r:9,
+      stroke:"var(--ink)","stroke-width":2,fill:"none"}));
+    root.setAttribute("aria-label",root.getAttribute("aria-label")+" 選取 "+dateText(focus));
+    wrap.append(muted("◎ 圈選 "+dateText(focus)+" · "+focus.report));
+  }
+  // 選取紀錄優先，其次為最新結果與超出範圍的紀錄。
+  const placed = [];
+  const priority=[...pts].reverse();
+  if (picked>=0) priority.unshift(...priority.splice(priority.indexOf(focus),1));
+  for (const p of priority) {
+    if (p!==focus && p !== pts.at(-1) && !bad(p)) continue;
+    const cy = y(num(p.num)), label = (STATUS[p.status][0] && bad(p) ? STATUS[p.status][0] + " " : "") + p.value;
+    const at = { x: x(p), y: cy - T > 12 ? cy - 12 : cy + 22, w: label.length * 8 + 8 };
+    if (pts.some(q=>q!==p && Math.abs(x(q)-at.x)<at.w/2+6 && Math.abs(y(num(q.num))-at.y)<12)) {
+      at.y = at.y < cy ? cy + 21 : cy - 12;
+    }
+    if (placed.some(q => Math.abs(q.x - at.x) < (q.w + at.w) / 2 && Math.abs(q.y - at.y) < 16)) continue;
+    placed.push(at);
+    root.append(svg("text", { x: at.x, y: at.y, "text-anchor": "middle", class: "strong" }, label));
+  }
+
+  const tip = el("div", { className: "tip", hidden: true });
+  wrap.append(tip);
+  let at = -1;
+  const show = i => {
+    at = i;
+    const p = pts[i];
+    cross.setAttribute("x1", x(p)); cross.setAttribute("x2", x(p)); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(el("b", {}, withUnit(p)), el("div", {}, state(p)), el("div", { className: "muted" }, dateText(p)),
+      el("div", { className: "muted" }, "參考區間 " + (p.ref || "未提供")), el("div", { className: "muted" }, "與前次相比：" + changeText(p, true,item)),
+      muted([p.facility || "院所未註明", p.method || "方法未註明",p.report].join(" · ")));
+    tip.hidden = false;
+    const px = x(p) / W * wrap.clientWidth;
+    tip.style.left = (px + tip.offsetWidth + 16 > wrap.clientWidth ? Math.max(0, px - tip.offsetWidth - 12) : px + 12) + "px";
+    tip.style.top = y(num(p.num)) < H/2 ? Math.max(0,root.clientHeight-tip.offsetHeight)+"px" : "0px";
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+  function pick(e) {
+    const bounds = root.getBoundingClientRect();
+    const px = (e.clientX - bounds.left) / bounds.width * W, py = (e.clientY - bounds.top) / bounds.height * H;
+    const distance = p => Math.hypot(x(p)-px,y(num(p.num))-py);
+    show(pts.reduce((best,p,i)=>distance(p)<distance(pts[best])?i:best,0));
+  }
+  root.onpointermove = e => { if (e.pointerType === "mouse") pick(e); };
+  root.onclick = pick;
+  root.onpointerleave = e => { if(e.pointerType === "mouse") hide(); };
+  root.onfocus = () => show(picked>=0 ? picked : pts.length-1);
+  root.onblur = hide;
+  root.onkeydown = e => {
+    if (e.key === "Escape") hide();
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d) { e.preventDefault(); show(Math.min(pts.length - 1, Math.max(0, at + d))); }
+  };
+  return wrap;
+}
+
+function renderAbnormal(items) {
+  const rows = items.flatMap(i => i.points.filter(bad).map(p => [i, p])).sort((a, b) => b[1].date.localeCompare(a[1].date) || a[0].order - b[0].order);
+  $("abnormal").replaceChildren(rows.length
+    ? table(["日期", "項目", "結果", "參考區間", "狀態", "判斷依據", "院所", "來源"], rows.map(([i, p]) => [
+        el("td", { className: "n" }, dateText(p)), el("button", { type: "button", className: "link", onclick: () => showItem(p) }, i.name),
+        el("td", { className: "n" }, withUnit(p)), el("td", { className: "n" }, p.ref || "—"), state(p),
+        p.reported ? "報告標記 " + p.reported : "報告未標，依參考區間判斷", p.facility || "—", source(p)]))
+    : el("p", { className: "muted" }, "目前篩選範圍內沒有異常紀錄。"));
+}
+function renderReports(reports) {
+  $("reports").replaceChildren(reports.length
+    ? table(["日期", "院所", "項目數", "院所註記（照報告內容）", "原始報告"], [...reports].reverse().map(r => [
+        el("td", { className: "n" }, dateText(r)), r.facility || "—", String(r.count), el("td", { className: "w" }, r.notes || "—"),
+        el("td", {}, ...r.files.flatMap((f, n) => [el("a", { href: f, target: "_blank", rel: "noopener" }, r.files.length > 1 ? `第 ${n + 1} 張` : r.id), " "]))]))
+    : el("p", { className: "muted" }, "目前期間內沒有報告。"));
+}
+
+const LAMP = { attention: ["!", "需留意"], pending:["?", "待確認"], normal: ["✓", "在範圍內"], partial: ["✓", "可判斷的都在範圍內"], unknown: ["?", "無法判斷"] };
+function lamp(group) {
+  return el("span", { className: "lamp "+group }, el("i", { "aria-hidden": "true" }, LAMP[group][0]), LAMP[group][1]);
+}
+// 綠色是參考範圍，黑色直線是這次的位置
+function scale(c) {
+  if (c.unclear || c.op || c.num === null || (c.low === null && c.high === null)) return null;
+  const n = +c.num, lo = c.low === null ? null : +c.low, hi = c.high === null ? null : +c.high;
+  const both = lo !== null && hi !== null, gap = both ? (hi - lo) * .6 : 0;
+  const min = both ? Math.min(lo - gap, n - gap / 4) : Math.min(0, n), max = both ? Math.max(hi + gap, n + gap / 4) : Math.max((hi ?? lo) * 1.6, n * 1.1);
+  if (!(max > min)) return null;
+  const start = lo === 0 || both && lo > 0 && min < 0 ? 0 : min, at = v => (v - start) / (max - start) * 100;
+  const z0 = at(lo ?? start), z1 = at(hi ?? max);
+  return el("span", { className: "scale", role: "img", "aria-label": `綠色是參考範圍 ${c.range}，直線是這次的 ${c.value}` },
+    el("span", { className: "zone", style: `left:${z0}%;width:${z1 - z0}%` }), el("span", { className: "me", style: `left:${at(n)}%` }));
+}
+function showItem(pt) {
+  const pane=$("historyPane"), body=$("historyBody");
+  body.replaceChildren();
+  pane.showModal();
+  renderDetail(byId.get(pt.id).item,body,pt);
+  pane.scrollTop=0;
+}
+function tile({item,pt}) {
+  const alias=pt.raw_name && pt.raw_name!==item.name && /^[A-Za-z][A-Za-z0-9. -]{1,12}$/.test(pt.raw_name) ? " "+pt.raw_name : "";
+  const button = el("button",{type:"button",className:"tile"+(bad(pt)?" attention":""),onclick:()=>showItem(pt)},
+    el("span",{className:"t"},item.name+alias,state(pt)),
+    item.plain ? muted(item.plain) : null,
+    newer(item,pt) ? el("span",{className:"notice"},dateText(item.points.at(-1))+" 待確認，顯示上次已確認結果。") : null,
+    el("span",{className:"story"},plainChange(item,pt)),
+    muted(dateText(pt)+ageText(pt)),
+    el("span",{className:"cta"},DATA.kinds[item.kind]+" · 查看數據與趨勢 →"));
+  return button;
+}
+function renderHighlights() {
+  const topics=DATA.highlights.topics;
+  if (!topics.length) return;
+  const grid=el("div",{className:"topics"});
+  function toggle(t,b) {
+    grid.querySelector(".open")?.remove();
+    const wasOpen=b.getAttribute("aria-expanded")==="true";
+    grid.querySelector("[aria-expanded=true]")?.setAttribute("aria-expanded","false");
+    if(wasOpen) return;
+    b.setAttribute("aria-expanded","true");
+    let last=b;
+    while(last.nextElementSibling && last.nextElementSibling.offsetTop===b.offsetTop) last=last.nextElementSibling;
+    const rows=t.ids.map(id=>byId.get(id)).sort((a,b)=>Number(bad(b.pt))-Number(bad(a.pt)));
+    last.after(el("div",{className:"open"},
+      muted(t.plain+" · "+t.say),
+      el("div",{className:"tiles",style:"margin-top:10px"},...rows.map(tile))));
+  }
+  for(const t of topics) {
+    const rows=t.ids.map(id=>byId.get(id));
+    const pending=rows.filter(({item,pt})=>pt.unclear || newer(item,pt)).length;
+    const old=rows.filter(({pt})=>ageText(pt)).length;
+    const flagged=rows.filter(({pt})=>bad(pt)).length;
+    const normal=rows.filter(({pt})=>!pt.unclear && pt.status==="N").length;
+    const other=rows.length-flagged-normal;
+    const strip=el("span",{className:"strip",role:"img","aria-label":flagged+" 項需留意，"+normal+" 項範圍內，"+other+" 項未判定"});
+    for(const [n,color] of [[flagged,"critical"],[normal,"series"],[other,"axis"]]){
+      if(n) strip.append(el("i",{style:"flex:"+n+";background:var(--"+color+")"}));
+    }
+    const note=[pending?pending+" 項待確認":"",old?old+" 項已滿一年":""].filter(Boolean);
+    const badge=lamp(t.group);
+    if(flagged) badge.textContent=flagged+" 項需留意";
+    const b=el("button",{className:"topic","aria-expanded":"false",onclick:()=>toggle(t,b)},
+      el("span",{className:"t"},t.name,badge),
+      note.length?el("span",{className:"topicNote"},note.join(" · ")):null,strip);
+    grid.append(b);
+  }
+  $("highlights").append(el("h2",{},"身體各部分"),grid);
+}
+function recordRow({item,pt}) {
+  return el("li",{},el("div",{className:"rowhead"},
+    el("button",{type:"button",className:"link",onclick:()=>showItem(pt)},item.name+" · 歷次紀錄"),state(pt)),
+    item.plain ? muted(item.plain) : null,
+    el("div",{className:"caption"},el("strong",{},withUnit(pt)),"參考範圍 "+pt.range,pt.distance),
+    origin(pt),pt.unclear ? el("p",{className:"pending"},pt.note || "請核對原圖，未列入趨勢。") : comparison(pt));
+}
+function metrics(box,panel,rows,pending,unit) {
+  const groups=[
+    ["需留意","alert",rows.filter(r=>bad(r.pt))],
+    ["範圍內","ok",rows.filter(r=>r.pt.status==="N")],
+    ["無法判斷","",rows.filter(r=>!r.pt.status)],
+    ["待確認","pending",pending]
+  ];
+  const buttons=el("div",{className:"metrics"});
+  const home=panel.id==="review";
+  const tones=["var(--critical)","var(--series)","var(--axis)","var(--amber)"];
+  for (const [index,[label,style,items]] of groups.entries()) {
+    if(home && items===pending && !items.length) continue;
+    const countUnit=items===pending?"筆":unit;
+    const b=el("button",{className:"metric "+style+(items.length?"":" zero"),"aria-expanded":"false","aria-controls":panel.id},
+      el("b",{},String(items.length),el("small",{},countUnit)),label);
+    if(home) b.style.setProperty("--tone",tones[index]);
+    b.onclick=()=>{
+      const open=b.getAttribute("aria-expanded")==="false";
+      for(const other of buttons.children) other.setAttribute("aria-expanded","false");
+      b.setAttribute("aria-expanded",open);
+      panel.hidden=!open;
+      if(!open) return;
+      panel.replaceChildren(el("h3",{style:"margin:0"},label+" · "+items.length+countUnit),
+        items===pending ? muted("請點報告編號核對原圖，待確認資料未列入趨勢。") : muted("點報告編號看原圖，點項目看完整歷史。"),
+        items.length ? el("ul",{className:"records"},...items.map(recordRow)) : muted("沒有符合的紀錄。"));
+      if(innerWidth<=820) panel.scrollIntoView({block:"nearest"});
+    };
+    buttons.append(b);
+  }
+  if(!home) return box.append(buttons,panel);
+  const parts=[];
+  let at=0;
+  groups.slice(0,3).forEach(([, ,items],i)=>{
+    if(!items.length) return;
+    const end=at+100*items.length/rows.length;
+    parts.push(tones[i]+" "+at+"% "+end+"%");
+    at=end;
+  });
+  const ring=el("div",{className:"ring"},el("div",{},el("b",{},String(rows.length)),"已確認項目"));
+  ring.style.background=parts.length?"conic-gradient("+parts.join(",")+")":"var(--grid)";
+  box.append(el("div",{className:"ringWrap"},ring,buttons));
+}
+function openReview(group) {
+  navigate("home");
+  const button=$("digest").querySelector(".metric."+group);
+  if(button.getAttribute("aria-expanded")!=="true") button.click();
+  jump("review");
+}
+function plainChange(item,p) {
+  if(p.unclear) return "待確認，尚未列入比較";
+  const c=p.change;
+  if(!c) return "首次紀錄，還看不出變化";
+  if(!c.comparable) return c.reason;
+  const run=item.trend?.run;
+  if(p.group==="stable") return run>=3?"連續 "+run+" 次在範圍內":"兩次都在範圍內";
+  if(p.group==="recovered") return "這次回到參考範圍";
+  const label=p.status==="A"?"有院所標記":STATUS[p.status][1];
+  if(p.group==="new") return "前次在範圍內，這次"+label;
+  return (run>1?"連續 "+run+" 次"+label:"連續兩次需留意")+(c.direction?"，"+c.direction:"");
+}
+function trackButton(title,basis,report) {
+  const b=el("button",{type:"button",className:"link",onclick:()=>window.startTrack(title,basis,report)},"＋ 加入追蹤");
+  b.hidden=!window.startTrack;
+  b.classList.add("trackShortcut");
+  return b;
+}
+function visitLink(pt) {
+  const link=el("a",{href:"visit.html"},"加入就診摘要 →");
+  if(location.protocol==="file:"){ link.textContent="到就診摘要勾選 →"; return link; }
+  link.onclick=()=>{
+    try { sessionStorage.setItem("visitPick",pt.id); }
+    catch { alert("瀏覽器無法預選，請在就診摘要中手動勾選。"); }
+  };
+  return link;
+}
+function displayName(item){
+  return /^[A-Za-z0-9.-]+$/.test(item.name) && item.topic ? item.topic+" · "+item.name:item.name;
+}
+function linePlot(points,label,wide=false){
+  const w=wide?460:88, h=wide?98:32;
+  const plot=svg("svg",{viewBox:"0 0 "+w+" "+h,class:wide?"seriesPlot":"spark",role:"img","aria-label":label});
+  const nums=points.map(p=>Number(p.num));
+  const min=Math.min(...nums),max=Math.max(...nums);
+  const dates=points.map(p=>Date.parse(p.date+"T"+(p.time||"00:00")));
+  const span=dates.at(-1)-dates[0];
+  const coords=nums.map((v,i)=>[5+(w-10)*(span>0?(dates[i]-dates[0])/span:i/Math.max(1,nums.length-1)),
+    max===min?h/2:h-5-(h-10)*(v-min)/(max-min)]);
+  plot.append(svg("polyline",{points:coords.map(c=>c.join(",")).join(" "),fill:"none",stroke:"currentColor","stroke-width":wide?2.5:2,"stroke-linejoin":"round"}));
+  coords.forEach(([cx,cy],i)=>plot.append(svg("circle",{cx,cy,r:i===coords.length-1?3.5:2,fill:"currentColor"})));
+  return plot;
+}
+function spark(item,pt){
+  const series=[pt];
+  while(series.length<8 && series[0].change?.linked){
+    series.unshift(byId.get(series[0].change.prev_id).pt);
+  }
+  return series.length>1?linePlot(series,"最近 "+series.length+" 筆數值走勢"):el("span",{className:"spark"},"—");
+}
+function drawChanges(rows,initial=""){
+  const mode=$("compareRange").value;
+  const list=$("trendList"),dist=$("distribution");
+  list.replaceChildren(); dist.replaceChildren();
+  const groups={new:"新出現需留意",far:"離範圍更遠",ongoing:"其他持續需留意",near:"更接近範圍",recovered:"回到範圍",stable:"維持在範圍內",first:"首次紀錄",unknown:"無法直接比較"};
+  const buckets=Object.fromEntries(Object.keys(groups).map(k=>[k,[]]));
+  for(const {item,pt} of rows){
+    const prev=mode==="previous";
+    const change=prev?pt.change:item.trend?.[mode];
+    let key=prev?pt.group:change?.group || "unknown";
+    if(key==="ongoing" && change?.direction==="更接近範圍") key="near";
+    if(key==="ongoing" && change?.direction==="離範圍更遠") key="far";
+    buckets[key].push({item,pt,change});
+  }
+  const labels={previous:"前次",annual:"約一年前",triennial:"約三年前",earliest:"連續可比的首筆"};
+  const comparable=rows.length-buckets.unknown.length-buckets.first.length;
+  $("compareHint").textContent="點選橫條看明細 · "+comparable+" / "+rows.length+" 項可比較。"+(["annual","triennial"].includes(mode)?"各項依最近日期往前推，取前後 45 天內最接近的一筆。":"")+" 距離不代表病情輕重。";
+  const stableCount=buckets.stable.filter(r=>r.item.trend?.run>=3).length;
+  $("wins").textContent=[buckets.recovered.length?buckets.recovered.length+" 項回到範圍":"",
+    buckets.near.length?buckets.near.length+" 項仍超出，但更接近範圍":"",
+    mode==="previous" && stableCount?stableCount+" 項連續至少三次在範圍內":""].filter(Boolean).join("　·　");
+  for(const [key,title] of Object.entries(groups)){
+    const matches=buckets[key];
+    if(!matches.length) continue;
+    const visible=key===initial || (initial==="ongoing" && ["near","far"].includes(key));
+    const panel=el("details",{className:"trendSet",open:visible,hidden:!visible},
+      el("summary",{},title+" · "+matches.length+" 項"));
+    for(const {item,pt,change} of matches){
+      const base=change?byId.get(change.prev_id).pt:null;
+      const text=mode==="previous"?plainChange(item,pt):base?labels[mode]+" "+withUnit(base)+" → "+withUnit(pt):"缺少這段期間的連續可比紀錄";
+      panel.append(el("button",{className:"focusRow changeRow",onclick:()=>showItem(pt)},
+        el("b",{},displayName(item)),spark(item,pt),state(pt),muted(text+" · "+DATA.kinds[item.kind]),
+        muted((base?base.date+" → ":"")+dateText(pt)+ageText(pt)+(newer(item,pt)?" · 較新結果待確認":"")),
+        mode!=="previous" && base?muted("對照 "+dateText(base)+" · "+(base.facility||"院所未註明")+" · "+base.report+" ／ 本次 "+(pt.facility||"院所未註明")+" · "+pt.report):null,
+        change?.caution?muted(change.caution):null));
+    }
+    list.append(panel);
+    const tone=({new:"critical",far:"critical",ongoing:"amber",near:"series",recovered:"series",stable:"series"})[key]||"axis";
+    const button=el("button",{className:"barItem","aria-pressed":String(visible),onclick:()=>{
+      for(const other of list.children) other.hidden=other!==panel;
+      for(const other of dist.children) other.setAttribute("aria-pressed",String(other===button));
+      panel.hidden=false;panel.open=true;panel.querySelector("summary").focus({preventScroll:true});panel.scrollIntoView({block:"start"});
+    }},title,el("span",{},el("i",{style:"width:"+(100*matches.length/rows.length)+"%;background:var(--"+tone+")"})),el("b",{},matches.length+" 項"));
+    dist.append(button);
+  }
+  if(!rows.length) list.append(muted("目前沒有已確認的結果。"));
+  if(initial) list.querySelector("[open]")?.scrollIntoView({block:"start"});
+}
+function renderTrends(rows,pending) {
+  const box=$("digest");
+  box.hidden=false;
+  const groups=[
+    ["new","新出現需留意"],["ongoing","持續需留意"],["recovered","回到範圍"]
+  ];
+  const status=el("div"), bars=el("div");
+  const review=el("div",{id:"review",tabIndex:-1,hidden:true});
+  const recent=rows.map(r=>r.pt).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  status.append(el("div",{className:"rowhead"},el("h2",{},"檢查現況"),muted(recent?"各項最近一次 · 截至 "+recent.date:"尚無已確認結果")));
+  metrics(status,review,rows,pending,"項");
+  bars.append(el("div",{className:"rowhead"},el("h2",{},"與前次相比"),
+    el("button",{className:"link",onclick:()=>jump("trends")},"全部變化 →")));
+  const colors={new:"var(--critical)",ongoing:"var(--amber)",recovered:"var(--series)"};
+  const hasChanges=rows.some(r=>colors[r.pt.group]);
+  for(const [key,title] of groups){
+    const matches=rows.filter(({pt})=>pt.group===key);
+    if(!hasChanges) continue;
+    const bar=el("i",{"aria-hidden":"true"});
+    bar.style.width=100*matches.length/rows.length+"%";
+    bar.style.background=colors[key];
+    bars.append(el("button",{className:"barItem",disabled:!matches.length,onclick:()=>{
+      navigate("trends");
+      $("compareRange").value="previous";
+      drawChanges(rows,key);
+    }},title,el("span",{},bar),el("b",{},matches.length+" 項")));
+  }
+  if(bars.children.length===1) bars.append(muted(rows.some(r=>r.pt.group==="stable")?"可比較的項目都維持在範圍內。":"尚無可比較的結果。"));
+  const old=rows.filter(({pt})=>ageText(pt)).length;
+  const stable=rows.filter(({pt,item})=>pt.group==="stable" && item.trend?.run>=3).length;
+  const month=new Date(), prefix=month.getFullYear()+"-"+String(month.getMonth()+1).padStart(2,"0");
+  const done=(DATA.completed||[]).filter(d=>d.startsWith(prefix)).length;
+  const foot=el("footer",{},
+    stable?el("span",{className:"wins"},"✓ "+stable+" 項連續至少 3 次在範圍內"):null,
+    done?el("span",{className:"wins"},"本月完成 "+done+" 件追蹤"):null,
+    old?el("span",{className:"pending"},old+" 項已滿一年，留意時效"):null);
+  box.append(el("div",{className:"snapshot"},status,bars),foot,review);
+  $("compareRange").onchange=()=>drawChanges(rows);
+  drawChanges(rows);
+  if(pending.length) $("trends").append(el("button",{className:"link",onclick:()=>openReview("pending")},"核對 "+pending.length+" 筆資料 →"));
+}
+function renderOverview() {
+  const all=[...byId.values()];
+  const pending=all.filter(r=>r.pt.unclear).sort((a,b)=>b.pt.date.localeCompare(a.pt.date));
+  // 與下方身體分區用同一份名單，數字才會一致；需留意的順序由 report.py 決定。
+  const flags=DATA.highlights.attention.map(card=>byId.get(card.id)), first=new Set(flags.map(r=>r.pt.id));
+  const rows=[...flags,...DATA.highlights.topics.flatMap(t=>t.ids).filter(id=>!first.has(id)).map(id=>byId.get(id))].filter(r=>!r.pt.unclear);
+  const box=$("overview");
+  box.hidden=!flags.length;
+  for (const {item,pt} of flags.slice(0,3)) {
+    const trend=pt.group==="new"?"新出現":pt.change?.direction || plainChange(item,pt);
+    box.append(el("button",{className:"focusRow",onclick:()=>showItem(pt)},
+      el("b",{},displayName(item)),spark(item,pt),state(pt),muted(trend+ageText(pt))));
+  }
+  if (flags.length>3) box.append(el("button",{className:"link",onclick:()=>openReview("alert")},"查看全部 "+flags.length+" 項需留意結果"));
+  renderTrends(rows,pending);
+  if(flags.length) box.append(el("details",{},el("summary",{},"怎麼判斷與排序？"),muted("「需留意」表示超出參考範圍，或院所在報告上做了標記。同一項在健檢和 InBody 都有時只算一次。順序看連續次數、院所是否提到與日期，並讓不同部位先各列一項，不代表嚴重程度。")));
+  const waiting=rows.filter(({item,pt})=>newer(item,pt)).length;
+  if(waiting) $("digest").querySelector("footer").append(el("span",{className:"pending"},waiting+" 項暫用上次確認結果"));
+  $("seeTopics").hidden=!DATA.highlights.topics.length;
+  $("seeTopics").onclick=()=>jump("highlights");
+  const period=DATA.date_from?"資料期間 "+DATA.date_from+" 至 "+DATA.date_to+" · ":"";
+  $("meta").textContent=period+"共 "+DATA.reports.length+" 份報告、"+DATA.items.length+" 個項目、"+all.length+" 筆結果";
+}
+function renderRecent() {
+  const box=$("recent"), reports=[...DATA.reports].reverse();
+  const results=el("div",{"aria-live":"polite"});
+  const select=el("select",{id:"reportSelect","aria-label":"選擇報告"},
+    ...reports.map(r=>el("option",{value:r.id},[dateText(r),r.facility,DATA.kinds[r.kind],r.id].filter(Boolean).join(" · "))));
+  function display() {
+    const r=reports[select.selectedIndex];
+    const rows=Object.values(r.changes).flat().map(id=>byId.get(id));
+    const panel=el("div",{id:"reportDetails",hidden:true});
+    results.replaceChildren(muted(dateText(r)+" · "+(r.facility||"院所未註明")+" · "+r.id+ageText(r)));
+    metrics(results,panel,rows.filter(r=>!r.pt.unclear),rows.filter(r=>r.pt.unclear),"筆");
+    if(r.flagged.length) results.append(el("p",{className:"alert"},"需留意 · "+r.flagged.map(id=>byId.get(id).item.name).join("、")));
+    results.append(muted("按這份報告的結果筆數統計。首次檢查或無法比較時，仍會列出超出範圍或院所標記的結果。"),
+      el("h3",{},"跟上次相比"),muted("逐筆對照該項目前一次已確認的結果。"));
+    for(const [key,label] of Object.entries(changes)) {
+      const ids=r.changes[key];
+      if(ids.length) results.append(el("details",{className:"bucket"},
+        el("summary",{},label,el("b",{},ids.length+" 筆")),
+        el("ul",{className:"records"},...ids.map(id=>recordRow(byId.get(id))))));
+    }
+    if(r.notes) results.append(el("h3",{},"院所註記"),el("p",{},r.notes));
+  }
+  select.onchange=display;
+  box.append(el("h2",{},"這份報告的結果"),select,results);
+  display();
+}
+function renderTasks(){
+  const tasks=DATA.tasks||[], finished=DATA.completed||[];
+  const now=new Date(), soon=new Date(now);
+  soon.setDate(now.getDate()+14);
+  const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  const group=t=>!t.due?"unscheduled":t.due<day(now)?"late":t.due<=day(soon)?"soon":"later";
+  const index=new Map(tasks.map(t=>[t.id,group(t)]));
+  const stats=$("taskStats"), rows=[...$("taskPanel").querySelectorAll("tbody tr")];
+  const labels={late:"已逾期",soon:"14 天內",later:"之後",unscheduled:"待安排",done:"已完成"};
+  const complete=DATA.completed?finished.length:Math.max(0,rows.length-tasks.length);
+  for(const [k,title] of Object.entries(labels)){
+    const n=k==="done"?complete:tasks.filter(t=>group(t)===k).length;
+    const b=el("button",{className:"metric "+(n?(k==="late"?"alert":k==="soon"?"pending":k==="done"?"ok":""):"zero"),
+      disabled:!n,"aria-pressed":"false",onclick:()=>{
+        const active=b.getAttribute("aria-pressed")!=="true";
+        for(const x of stats.children) x.setAttribute("aria-pressed",String(active&&x===b));
+        for(const row of rows) row.hidden=active && (index.get(row.cells[0].textContent)||"done")!==k;
+        tracking.open=true;
+        $("taskFilter").textContent=active?"顯示"+title+" · 再按一次顯示全部":"";
+      }},el("b",{},String(n)),title);
+    stats.append(b);
+  }
+  $("taskPanel").prepend(el("p",{id:"taskFilter",className:"muted",role:"status"}));
+}
+function renderMeasures(){
+  const groups=DATA.daily||[], box=$("measurements");
+  if(!groups.length) return;
+  box.hidden=false;
+  const pick=el("select",{"aria-label":"量測項目"},...groups.map(g=>el("option",{},g.label+" · "+g.source)));
+  const body=el("div");
+  box.append(el("div",{className:"rowhead"},el("h2",{},"居家與生活"),pick),body);
+  pick.onchange=()=>{
+    const g=groups[pick.selectedIndex], points=g.points.slice(-30), last=points.at(-1);
+    body.replaceChildren(el("strong",{className:"reading"},last.num+" "+g.unit),
+      muted(last.date+" "+last.time+" · "+g.source+" · "+last.id));
+    if(points.length>1) body.append(linePlot(points,g.label+"最近 "+points.length+" 筆，縱軸依數值範圍縮放",true),
+      el("div",{className:"rowhead"},muted(points[0].date),muted("最低 "+Math.min(...points.map(p=>p.num))+" · 最高 "+Math.max(...points.map(p=>p.num))),muted(last.date)));
+    else body.append(muted("只有一筆，還無法呈現走勢。"));
+    body.append(el("details",{},el("summary",{},"最近 "+points.length+" 筆"),
+      el("ul",{},...points.slice().reverse().map(p=>el("li",{},p.date+" "+p.time+" · "+p.num+" "+g.unit+" · "+p.id)))));
+  };
+  pick.onchange();
+}
+function drawNights(rows){
+  const box=$("nightChart");
+  box.replaceChildren();
+  if(!rows.length) return;
+  const mode=$("sleepMode").value;
+  const clock=t=>{const [h,m]=t.split(":").map(Number);return (h*60+m+720)%1440;};
+  const scale=mode==="schedule"?1440:Math.max(mode==="hours"?480:1,...rows.map(r=>Number(mode==="hours"?r.sleep_min:r.wake_count)||0));
+  if(mode==="schedule") box.append(el("div",{className:"nightAxis"},...["中午","午夜","中午"].map(t=>el("span",{},t))));
+  for(const r of rows){
+    let value, start=0, size=0;
+    if(mode==="schedule" && r.bedtime && r.wake_time){
+      start=clock(r.bedtime);
+      size=(clock(r.wake_time)-start+1440)%1440;
+      value=r.bedtime+"–"+r.wake_time;
+    } else if(mode==="hours" && r.sleep_min!==""){
+      size=Number(r.sleep_min);value=Math.floor(size/60)+"時"+size%60+"分";
+    } else if(mode==="wakes"){
+      if(r.wake_count!=null) {size=r.wake_count;value=size+" 次";}
+      else if(r.first_wake){size=1;value="至少 1 次";}
+    }
+    const lane=el("span",{className:"lane"});
+    const segment=(x,n)=>lane.append(el("i",{style:"left:"+100*x/scale+"%;width:"+100*n/scale+"%"}));
+    if(size) segment(start,Math.min(size,scale-start));
+    if(start+size>scale) segment(0,start+size-scale);
+    const estimated=r.status==="estimated" || r.source==="檯燈估算";
+    const line=el("details",{className:"night"+(estimated?" estimated":"")},
+      el("summary",{},el("span",{},r.wake_date.slice(5)+(estimated?" 估":"")),lane,el("span",{},value||"未記錄")),
+      muted(r.wake_date+" · "+r.source+" · "+r.id+" · "+(r.intervals||[r.first_wake,r.resleep].filter(Boolean).join(" → "))));
+    box.append(line);
+  }
+}
+function initTimeline() {
+  const rows = [...$("timeList").children];
+  const from=$("timeFrom"), to=$("timeTo"), kind=$("timeKind");
+  function filter() {
+    const invalid=from.value && to.value && from.value>to.value;
+    let count=0;
+    for(const row of rows) {
+      const d=row.dataset;
+      row.hidden=!!invalid || (!!kind.value && d.kind!==kind.value)
+        || (!!from.value && (!d.start || d.end<from.value)) || (!!to.value && (!d.start || d.start>to.value));
+      if (!row.hidden) count++;
+    }
+    $("timeCount").textContent=invalid?"結束日期不能早於開始日期。":
+      count?"顯示 "+count+" / "+rows.length+" 筆":"沒有符合的紀錄。";
+    $("timeList").scrollTop=0;
+  }
+  from.onchange=to.onchange=kind.onchange=filter;
+  $("timeReset").onclick=()=>{from.value=to.value=kind.value="";filter();};
+  filter();
+}
+if ($("timeList")) initTimeline();
+if (DATA.lights) {
+  const {message,preview,nights}=DATA.lights;
+  $("sleepCard").hidden=false;
+  if(preview.length) $("lampCount").textContent=" · "+message;
+  $("lampState").textContent=message;
+  for(const line of preview) $("lampPreview").append(el("p",{},line));
+  for(const name of new Set(nights.map(n=>n.source).filter(s=>s && s!=="檯燈估算"))) $("nightSource").append(el("option",{},name));
+  const task=$("sleepTask");
+  task.onchange=()=>{$("sleepPrompt").value=task.value;};
+  task.onchange();
+  $("selectPrompt").onclick=()=>$("sleepPrompt").select();
+  $("openLife").hidden=!$("timeline");
+  $("openLife").onclick=()=>jump("timeline");
+  const duration=m=>Math.floor(m/60)+" 小時 "+m%60+" 分";
+  const table=$("nightTable");
+  function showNights(){
+    const days=Number($("nightRange").value), source=$("nightSource").value;
+    const start=new Date();
+    start.setDate(start.getDate()-days+1);
+    start.setHours(0,0,0,0);
+    const rows=nights.filter(r=>(!days || new Date(r.wake_date+"T00:00:00")>=start) && (!source || r.source===source));
+    const values=rows.filter(r=>r.sleep_min!=="").map(r=>Number(r.sleep_min));
+    $("nightStats").textContent=values.length ? values.length+" 晚有時長 · 平均 "+duration(Math.round(values.reduce((a,b)=>a+b,0)/values.length)) : "此範圍沒有已登錄的睡眠時長";
+    if($("sleepMode").value!=="hours") $("nightStats").textContent=rows.length?"共 "+rows.length+" 晚 · 缺漏不當成 0":"這段期間沒有紀錄";
+    drawNights(rows);
+    table.parentElement.hidden=!rows.length;
+    table.tBodies[0].replaceChildren();
+    for(const r of rows){
+      const periods=r.intervals || (r.first_wake || r.resleep ? (r.first_wake||"—")+" → "+(r.resleep||"—") : "");
+      const cells=[r.wake_date,r.bedtime,periods,r.wake_time,r.awake_min && r.awake_min+" 分",
+        r.sleep_min && duration(Number(r.sleep_min)),[r.source,r.id,r.status==="estimated"?"含估算":""].filter(Boolean).join(" · ")];
+      table.tBodies[0].append(el("tr",{},...cells.map((v,i)=>el("td",{"data-title":table.tHead.rows[0].cells[i].textContent},v||"—"))));
+    }
+  }
+  $("sleepMode").onchange=$("nightRange").onchange=$("nightSource").onchange=showNights;
+  showNights();
+}
+for (const row of document.querySelectorAll(".extra tbody tr")) {
+  const headings=row.closest("table").tHead.rows[0].cells;
+  [...row.cells].forEach((cell,i)=>cell.dataset.title=headings[i].textContent);
+}
+function renderNext() {
+  const tasks=DATA.tasks || [], actions=DATA.actions || [], reminders=DATA.highlights.reminder;
+  const day=new Date();
+  const today=[day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-");
+  const action=(label,onclick)=>$("actions").append(el("button",{type:"button",className:"link",onclick},label+" →"));
+  const hint=text=>{ $("nextHint").hidden=false; $("nextHint").textContent=text; };
+  const soon=new Date(day);
+  soon.setDate(day.getDate()+14);
+  if(actions.some(a=>a.due && new Date(a.due+"T00:00:00")<=soon)) $("digest").before($("next").closest("section"));
+  const total=tasks.length+actions.filter(a=>a.source!=="track").length;
+  $("nextTitle").textContent=actions.length ? (tasks.length>actions.length?"待辦 "+total+" 件 · 前 "+actions.length+" 件":"待辦 "+total+" 件") : DATA.reports.length ? "目前沒有排定追蹤" : "還沒有檢查報告";
+  if(!actions.length && DATA.reports.length) $("next").closest("section").classList.add("quiet");
+  if(!DATA.reports.length) hint("把報告放進 inbox 資料夾，再請助理「處理新報告」。");
+  if(actions.some(a=>a.source==="advice")) hint("AI 整理，供看診討論"+(DATA.advice.updated?" · "+DATA.advice.updated:""));
+  actions.forEach(a=>{
+    const late=a.due && a.due<today;
+    const when=a.source==="track" && !a.when ? "待安排" : a.due===today ? "今天" : a.when && (late?"已過期限 · ":"")+a.when;
+    const label={track:"我的追蹤",advice:"AI 整理",report:"院所提醒",pending:"資料核對"}[a.source];
+    const follow=["report","advice"].includes(a.source)?trackButton(a.title,label+" · "+a.say,a.report):null;
+    const line=el("span",{className:"taskLine"},
+      el("strong",{},a.title),a.source==="track"?null:el("small",{},label),
+      when?el("time",{className:late||a.due===today?"due":""},when):null);
+    const expanded=a.say || a.more.length || follow;
+    $("upcoming").append(el("li",{},expanded?el("details",{},el("summary",{},line),
+      a.say?el("p",{},a.say):null,
+      a.more.length?el("ul",{},...a.more.map(m=>el("li",{},m))):null,follow):line));
+  });
+  if(tasks.length || actions.length) action("追蹤與提醒",()=>navigate("follow"));
+  if(DATA.items.some(i=>i.points.some(p=>p.unclear))) action("待核對",()=>openReview("pending"));
+  if(reminders.length) {
+    const due=DATA.highlights.followups.filter(f=>new Date(f.end+"T00:00:00")<=soon).length;
+    action(due?"院所期限 "+due+" 則":"院所提醒",()=>jump("reminders"));
+  }
+}
+function renderAdvice() {
+  const panel=$("todo"),adv=DATA.advice,reminders=DATA.highlights.reminder;
+  panel.append(el("div",{className:"rowhead"},el("h2",{},"提醒與看診"),el("a",{href:"visit.html"},"就診摘要 →")));
+  if(!adv.stale) for(const a of adv.todo) panel.append(el("details",{},el("summary",{},"AI 整理 · "+a.title),muted(a.say),
+    el("ul",{},...a.more.map(m=>el("li",{},m))),trackButton(a.title,"AI 整理 · "+a.say)));
+  const followups=DATA.highlights.followups;
+  if(followups.length) panel.append(el("details",{open:true},el("summary",{},"院所追蹤期限"),
+    ...followups.map(f=>el("div",{},el("b",{},f.end+" · "+(f.facility||"院所未註明")),
+      muted(f.texts.join("、")+" · "+f.report),trackButton("確認院所追蹤安排",f.texts.join("、"),f.report)))));
+  if (reminders.length) panel.append(el("details",{id:"reminders",open:!followups.length},el("summary",{},"院所提醒 · "+reminders.length+" 則"),
+    el("ul",{},...reminders.map(text=>el("li",{},text," ",trackButton("確認院所追蹤安排",text))))));
+  if (DATA.highlights.attention.length) panel.append(el("details",{},el("summary",{},"看診提問"),muted(DATA.ask)));
+  if (!adv.stale) return;
+  const box=el("details",{className:"advice"},el("summary",{className:"pending"},"AI 建議待更新"),muted(adv.stale+"可請助理「更新分析報告」。"));
+  if (adv.todo.length) box.append(el("details",{},el("summary",{},"查看舊建議（僅供回顧）"),
+    adv.missing.length?muted("尚未納入 "+adv.missing.join("、")):null,
+    el("ol",{},...adv.todo.map(t=>el("li",{},el("b",{},t.title),t.say?"："+t.say:"")))));
+  panel.append(box);
+}
+const pages={home:"健康總覽",trends:"健康變化",data:"檢查數據",daily:"日常紀錄",follow:"健康追蹤"};
+const shortcuts=[...$("shortcuts").querySelectorAll("button")];
+let activePage="";
+const positions=new Map();
+function route(){
+  const id=location.hash.slice(1);
+  return Object.hasOwn(pages,id)?id:"home";
+}
+function navigate(id,push=true){
+  if(!Object.hasOwn(pages,id)) return;
+  if(activePage) positions.set(activePage,window.scrollY);
+  if($("historyPane").open) $("historyPane").close();
+  if($("settings").open) $("settings").close();
+  if(push && route()!==id) {
+    try {history.pushState(null,"","#"+id);}
+    catch {location.hash=id;}
+  }
+  for(const key of Object.keys(pages)) $(key).hidden=key!==id;
+  for(const b of shortcuts){
+    if(b.dataset.jump===id) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  }
+  document.title="健康中樞 · "+pages[id];
+  $("pageTitle").textContent=pages[id];
+  if(activePage) $("pageTitle").focus({preventScroll:true});
+  if(id==="data" && (!$("detail").hasChildNodes() || dataWidth!==innerWidth)) render();
+  window.scrollTo(0,activePage===id && push?0:positions.get(id)||0);
+  activePage=id;
+}
+history.scrollRestoration="manual";
+addEventListener("popstate",()=>navigate(route(),false));
+for(const b of shortcuts) b.onclick=()=>navigate(b.dataset.jump);
+function jump(id){
+  const panel=$(id);
+  if(!panel) return;
+  const page=panel.closest(".page");
+  if(page && page.id!==activePage) navigate(page.id);
+  if(id==="timeline") selectDaily("timeline");
+  if(panel===page){window.scrollTo(0,0);return;}
+  if(panel.tagName==="DETAILS") panel.open=true;
+  (panel.querySelector("summary")||panel).focus({preventScroll:true});
+  panel.scrollIntoView({block:"start"});
+}
+const tracking=$("tracking");
+if(tracking){
+  const backup=tracking.parentElement.lastElementChild;
+  if(backup!==tracking && backup!==$("timeline")) $("settings").append(backup);
+  $("taskPanel").append(tracking);
+  tracking.open=true;
+  $("timeline").open=true;
+  const help=tracking.querySelector(".muted");
+  if(help) help.hidden=true;
+}
+$("settingsButton").onclick=()=>$("settings").showModal();
+const pins=new Set();
+try {
+  const saved=JSON.parse(localStorage.getItem("healthHub.pins")||"[]");
+  for(const item of DATA.items) if(Array.isArray(saved) && saved.includes(item.key)) pins.add(item.key);
+} catch {}
+function updatePins(save=false){
+  let memory=false;
+  if(save) try {localStorage.setItem("healthHub.pins",JSON.stringify([...pins]));} catch {memory=true;}
+  $("pins").replaceChildren();
+  for(const item of DATA.items.filter(i=>pins.has(i.key))){
+    $("pins").append(el("button",{onclick:()=>showItem(lastOf(item))},"★ "+displayName(item)+" · "+DATA.kinds[item.kind]));
+  }
+  if(memory) $("pins").append(muted("瀏覽器限制儲存，收藏僅本次有效。"));
+  $("clearPins").disabled=!pins.size;
+  for(const b of document.querySelectorAll(".pin")){
+    const on=pins.has(b.dataset.item);
+    b.setAttribute("aria-pressed",on);
+    b.textContent=on?"★ 已收藏":"☆ 收藏";
+  }
+}
+function pinButton(item){
+  const btn=el("button",{className:"pin","aria-pressed":pins.has(item.key),onclick:()=>{
+    if(pins.has(item.key)) pins.delete(item.key); else pins.add(item.key);
+    updatePins(true);
+  }},pins.has(item.key)?"★ 已收藏":"☆ 收藏");
+  btn.dataset.item=item.key;
+  return btn;
+}
+$("clearPins").onclick=()=>{pins.clear();updatePins(true);};
+for(const topic of new Set(DATA.items.map(i=>i.topic).filter(Boolean))) $("bodyPart").append(el("option",{},topic));
+updatePins();
+renderTasks();
+renderMeasures();
+const dailyGroups=[
+  ["measurements","居家與生活",[$("measurements")]],
+  ["sleepCard","睡眠",[$("sleepCard"),$("sleep")?.parentElement]],
+  ["timeline","時間軸",[$("timeline")?.parentElement]]
+].filter(([, ,parts])=>parts[0] && !parts[0].hidden);
+function selectDaily(id){
+  for(const [key,,parts] of dailyGroups) for(const part of parts) if(part) part.hidden=key!==id;
+  for(const btn of $("dailyTabs").children) btn.setAttribute("aria-pressed",String(btn.value===id));
+}
+for(const [id,title] of dailyGroups) $("dailyTabs").append(el("button",{value:id,onclick:()=>selectDaily(id)},title));
+if(dailyGroups.length) selectDaily(dailyGroups[0][0]);
+renderNext();
+if(DATA.reports.length){
+  $("period").textContent="離線資料 · 更新於 "+DATA.generated;
+  if(!DATA.daily || DATA.items.some(item=>!item.trend)) $("scope").after(el("p",{className:"notice"},
+    "本機服務仍是舊版。請先儲存編輯中的紀錄，再按電源鍵關閉網站，從桌面重開健康中樞，即可使用完整趨勢比較。"));
+  renderOverview(); renderHighlights(); renderAdvice(); renderRecent();
+  for(const [title,entries] of DATA.brief) {
+    $("briefGrid").append(el("div",{},el("h3",{},title),...entries.map(t=>el("p",{},t))));
+  }
+  $("brief").hidden=$("byReport").hidden=false;
+} else {
+  $("overview").hidden=$("highlights").hidden=true;
+  $("distribution").append(muted("還沒有已確認的檢查結果。"));
+  renderAdvice();
+}
+setKind(kind);
+$("moreFilters").onclick=()=>{
+  $("advanced").hidden=!$("advanced").hidden;
+  $("moreFilters").setAttribute("aria-expanded",String(!$("advanced").hidden));
+};
+$("preset").onchange = e => {
+  const v = e.target.value;
+  if (v === "custom") return $("from").focus();
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - (+v || 0));
+  $("from").value = v === "all" ? "" : [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  $("to").value = "";
+  render();
+};
+for (const id of ["from", "to"]) $(id).onchange = () => { $("preset").value = $("from").value || $("to").value ? "custom" : "all"; render(); };
+$("bodyPart").onchange = $("category").onchange = $("resultFilter").onchange = $("search").oninput = render;
+$("resetFilters").onclick=()=>{
+  $("from").value=$("to").value=$("bodyPart").value=$("category").value=$("search").value=$("resultFilter").value="";
+  $("preset").value="all";
+  render();
+};
+addEventListener("resize",()=>{if(activePage==="data" && innerWidth!==dataWidth) render();});
+navigate(route(),false);
+</script>
+<!--SITE-->
+</body>
+</html>

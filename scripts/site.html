@@ -1,0 +1,208 @@
+<!-- 僅由本機網站插入。離線儀表板不包含表單、連線程式或通行碼。 -->
+<style>
+#tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tools button,.hubButton,#editor button {font-size:15px;font-weight:600;min-height:42px;height:auto;border-radius:10px;padding:8px 13px;color:var(--series);border-color:var(--border)}
+#tools .primary,#editor .primary {color:var(--surface);background:var(--series);border-color:transparent}
+#tools button:hover,.hubButton:hover,#editor button:hover {box-shadow:inset 0 0 0 1px var(--series)}
+#tools .power {display:grid;place-items:center;padding:0;width:42px}
+#tools .power:hover {color:var(--critical);box-shadow:inset 0 0 0 1px var(--critical)}
+#tools .muted {font-size:13px;margin-right:4px}
+.hubActions {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#editor {width:min(490px,94vw);max-height:90dvh;padding:24px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow-wrap:anywhere}
+#editor::backdrop {background:#092c307a}
+body:has(#editor[open]) {overflow:hidden}
+#editor h2 {font-size:21px;margin-bottom:4px}
+#entryFields,#editor label {display:grid;gap:5px;min-width:0}
+#entryFields {gap:14px;margin-top:16px}
+#editor label {font-size:15px;font-weight:600}
+#editor input,#editor select {width:100%;min-width:0;border:1px solid var(--axis);border-radius:9px;padding:8px 10px;min-height:44px;font-size:16px;font-weight:400;background:var(--surface);color:var(--ink);text-overflow:ellipsis}
+#reviewFields {display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px;padding:16px;border-radius:12px;background:var(--pale)}
+#reviewFields dt {color:var(--ink-2)}
+#reviewFields dd {margin:0;font-weight:600}
+#editor footer {display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+#editorError {color:var(--critical);margin-top:8px}
+#editor :disabled {cursor:wait;opacity:.6}
+@media(max-width:990px){
+  #tools {width:100%;gap:6px}
+  #tools .muted {flex:1}
+  #tools button {font-size:14px;padding:8px 10px}
+}
+@media(max-width:620px){
+  #tools .muted {flex-basis:100%;margin:0}
+  #tools button:not(.power) {flex:1}
+  #editor {padding:18px}
+}
+</style>
+<div id="tools">
+  <span class="muted" id="liveTime"></span>
+  <button type="button" class="primary" id="addRecord">＋ 新增紀錄</button>
+  <button type="button" id="reloadPage">重新整理</button>
+  <button type="button" class="power" aria-label="關閉本機網站" title="關閉本機網站" id="stopSite">
+    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M12 2v10m-5-7a9 9 0 1 0 10 0"/></svg>
+  </button>
+</div>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form id="entryForm" autocomplete="off">
+    <h2 id="editorTitle">新增紀錄</h2>
+    <p class="muted" id="editorHelp"></p>
+    <div id="entryFields">
+      <label>紀錄類型
+        <select id="entryKind">
+          <option value="track">新增追蹤</option>
+          <option value="complete">完成追蹤</option>
+          <option value="home">居家量測</option>
+          <option value="life">生活紀錄</option>
+          <option value="visit">就診</option>
+          <option value="medication">用藥紀錄</option>
+        </select>
+      </label>
+      <label>追蹤事項<select name="id" id="taskId" required><option value="">請選擇已完成的事項</option></select></label>
+      <label><span id="entryLabel">內容</span><input name="title" required maxlength="500"></label>
+      <label>追蹤依據<input name="basis" required maxlength="500" placeholder="由誰提出，或為什麼要追蹤"></label>
+      <label>預定日（選填）<input type="date" name="due"></label>
+      <label><span id="dateLabel">日期</span><input type="date" name="date" required></label>
+      <label>結束日（選填）<input type="date" name="until"></label>
+      <label>來源報告（選填）<select name="report" id="entryReport"><option value="">未指定</option></select></label>
+    </div>
+    <dl id="reviewFields" hidden></dl>
+    <p role="alert" id="editorError"></p>
+    <footer>
+      <button type="button" id="cancelEdit">取消</button>
+      <button type="submit" class="primary" id="submitEdit">核對內容</button>
+    </footer>
+  </form>
+</dialog>
+<script>
+(()=>{
+  const dialog=$("editor"), form=$("entryForm"), kind=$("entryKind"), fields=$("entryFields");
+  const submit=$("submitEdit"), cancel=$("cancelEdit"), review=$("reviewFields");
+  const level={track:"新增追蹤",complete:"完成追蹤",event:"新增個人紀錄"};
+  const types={home:"居家量測",life:"生活紀錄",visit:"就診",medication:"用藥紀錄",track:"追蹤"};
+  let checked=null, busy=false;
+  $("scope").hidden=false;
+  window.startTrack=(title,basis,report)=>{
+    if($("historyPane").open) $("historyPane").close();
+    edit("track");
+    form.elements.namedItem("title").value=title;
+    form.elements.namedItem("basis").value=basis || "";
+    $("entryReport").value=report || "";
+  };
+  for(const b of document.querySelectorAll(".trackShortcut")) b.hidden=false;
+  $("period").replaceWith($("tools"));
+  $("liveTime").textContent="本機網站 · 讀取於 "+DATA.generated;
+  $("reloadPage").onclick=()=>location.reload();
+  $("addRecord").onclick=()=>edit("track");
+  if(history.state?.saved){
+    const destination=history.state.saved;
+    history.replaceState(null,"");
+    if(destination==="tracking" || destination==="timeline"){
+      $(destination).querySelector("summary").after(el("p",{className:"selectedDate",role:"status"},"已儲存到本機。"));
+      jump(destination);
+    }
+  }
+  $("stopSite").onclick=async()=>{
+    if(!confirm("關閉本機健康中樞？其他分頁也會停止更新。未儲存的內容請先保留。")) return;
+    try {
+      await post("stop",{confirmed:true});
+      document.body.replaceChildren(el("main",{},el("h1",{},"健康中樞已關閉"),el("p",{},"請關閉其他健康中樞分頁。需要時可從桌面捷徑重新開啟。")));
+    } catch(err) { alert(err.message); }
+  };
+  for(const task of DATA.tasks) $("taskId").append(el("option",{value:task.id},task.id+" · "+task.title));
+  kind.querySelector('[value="complete"]').disabled=!DATA.tasks.length;
+  for(const r of [...DATA.reports].reverse()) $("entryReport").append(el("option",{value:r.id},[dateText(r),r.facility,r.id].filter(Boolean).join(" · ")));
+  const action=(text,type)=>el("button",{className:"hubButton",type:"button",onclick:()=>edit(type)},text);
+  $("tracking").querySelector("summary").after(el("div",{className:"hubActions"},
+    action("＋ 新增追蹤","track"), DATA.tasks.length?action("完成追蹤","complete"):null));
+  $("timeline").querySelector("summary").after(el("div",{className:"hubActions"},action("＋ 新增個人紀錄","life")));
+  $("sleepPanel").querySelector(".muted").after(muted("重新整理會更新檯燈預覽。匯入前仍需交由本機助理核對。"));
+  $("sleepPrompt").previousElementSibling.textContent="將下方文字交給本機助理。網站不會自動傳送或匯入。";
+
+  async function post(route,data) {
+    let response, result;
+    try {
+      response=await fetch(route,{method:"POST",headers:{"Content-Type":"application/json","X-Health-Token":"__CSRF__"},body:JSON.stringify(data)});
+      result=await response.json();
+    } catch {
+      throw Error("無法確認網站狀態。請從桌面重新開啟，核對紀錄後再操作。");
+    }
+    if(!response.ok) throw Error(result.error || "請重新整理後再試。");
+    return result;
+  }
+  function setFields() {
+    const done=kind.value==="complete", track=kind.value==="track";
+    const visible={id:done,title:!done,basis:track,due:track,date:!track,until:!track&&!done,report:!done};
+    for(const [name,show] of Object.entries(visible)){
+      const control=form.elements.namedItem(name);
+      control.disabled=!show;
+      control.closest("label").hidden=!show;
+    }
+    $("entryLabel").textContent=track?"想追蹤的事":"紀錄內容";
+    $("dateLabel").textContent=done?"實際完成日":"實際發生日";
+    $("editorHelp").textContent=done?"選擇已完成的事項，並填入實際完成日。":
+      track?"先填寫追蹤事項和依據，下一步再核對。":"請依實際情形填寫。這裡只記錄個人事件，不會匯入檢查報告。";
+  }
+  function back() {
+    checked=null;
+    fields.hidden=false;
+    review.hidden=true;
+    $("editorTitle").textContent="新增紀錄";
+    cancel.textContent="取消";
+    submit.textContent="核對內容";
+    setFields();
+  }
+  function edit(type) {
+    form.reset();
+    kind.value=type;
+    $("editorError").textContent="";
+    back();
+    dialog.showModal();
+  }
+  kind.onchange=setFields;
+  cancel.onclick=()=>{ if(checked) back(); else dialog.close(); };
+  dialog.oncancel=e=>{ if(busy) e.preventDefault(); };
+  function showReview(entry) {
+    review.replaceChildren();
+    const values={"類型":types[entry.kind],"追蹤編號":entry.done?entry.id:"","內容":entry.title,"日期":entry.date,
+      "結束日":entry.until,"依據":entry.basis,"預定日":entry.due,"完成日":entry.done,"來源報告":entry.report_id};
+    for(const [key,value] of Object.entries(values)) if(value) review.append(el("dt",{},key),el("dd",{},value));
+    $("editorTitle").textContent="核對內容 · "+level[checked.fields.cmd];
+    $("editorHelp").textContent="尚未寫入。請核對下列內容，確認後才會儲存到本機。";
+    fields.hidden=true;
+    review.hidden=false;
+    cancel.textContent="返回修改";
+    submit.textContent="確認並儲存";
+    dialog.scrollTop=0;
+  }
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(busy) return;
+    busy=true;
+    submit.disabled=cancel.disabled=true;
+    $("editorError").textContent="";
+    try {
+      if(!checked){
+        const values=Object.fromEntries(new FormData(form));
+        values.cmd=["track","complete"].includes(kind.value)?kind.value:"event";
+        if(values.cmd==="event") values.kind=kind.value;
+        fields.inert=true;
+        const result=await post("preview",{fields:values});
+        checked={fields:values,stamp:result.stamp};
+        showReview(result.entry);
+      }else{
+        const result=await post("save",{...checked,confirmed:true});
+        if(result.warning) alert(result.warning);
+        history.replaceState({saved:checked.fields.cmd==="event"?"timeline":"tracking"},"");
+        dialog.close();
+        location.reload();
+      }
+    }catch(err){
+      back();
+      $("editorError").textContent=err.message;
+    }finally{
+      fields.inert=false;
+      busy=submit.disabled=cancel.disabled=false;
+      if(checked) cancel.focus();
+    }
+  };
+})();
+</script>

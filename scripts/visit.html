@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>就診摘要 · Health Agent</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f7;color:#162f33;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif}
+main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,760px);gap:22px;max-width:1172px;margin:26px auto;padding:0 20px}
+aside,article{background:white;border:1px solid #d7e4e4;border-radius:16px;padding:22px;align-self:start;min-width:0;overflow-wrap:anywhere}
+a{color:#00695f;text-underline-offset:3px}
+small,.muted{color:#50676b}
+h1,h2,h3,p{margin:0}
+h1{font-size:25px;letter-spacing:.06em}
+h2{font-size:20px;margin:14px 0 5px}
+aside h3{font-size:15px;margin-top:12px}
+aside p,aside label{font-size:14px}
+button{background:#006e64;color:white;border-radius:9px;border:none;padding:11px;cursor:pointer;font:inherit;font-weight:600;width:100%;margin:8px 0}
+button:disabled{background:#64797b;cursor:default}
+input[type=search],textarea{display:block;font:inherit;color:inherit;width:100%;border-radius:8px;border:1px solid #aac2c0;margin:9px 0;padding:9px;resize:vertical}
+[hidden]{display:none!important}
+label{display:flex;gap:8px;align-items:baseline;padding:6px 0;cursor:pointer}
+input[type=checkbox]{accent-color:#006e64;width:16px;height:16px;flex:none;margin:0;align-self:start;margin-top:3px}
+#pick{max-height:220px;overflow:auto;border-bottom:1px solid #d7e4e4}
+#pick label+label{border-top:1px solid #eef3f3}
+#pick label:has(:checked){color:#005e54;font-weight:600}
+#warning{color:#005e54;font-weight:600;margin-top:10px}
+#warning.problem,.flag{color:#9e371d}
+#omitted{margin:10px 0;padding:10px 12px;background:#fff5e5;color:#804612;border-radius:9px;font-size:14px}
+#omitted summary{cursor:pointer;font-weight:600}
+#omitted ul{max-height:150px;overflow:auto}
+#omitted p{margin-top:5px}
+#hiddenPicks{color:#476369;margin:6px 0}
+aside label{min-height:38px}
+.jump{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+#back{display:none}
+.sheet{font-size:13px;line-height:1.48;min-height:254mm;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;border-bottom:2px solid #16695f;margin-bottom:10px;padding-bottom:8px}
+.sheet h3{color:#125a52;font-size:15px;margin:13px 0 4px}
+.sheet small{display:block;font-size:11.5px;line-height:1.45}
+.sheet .count{font-size:14px;font-weight:600}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;margin-top:10px}
+th,td{padding:8px 6px;line-height:1.4;border-bottom:1px solid #cedddb;vertical-align:top}
+th{background:#edf6f5;font-size:12px;color:#285953}
+th:first-child{width:27%}
+td:nth-child(2){background:#f6fafa}
+strong{font-size:15px}
+.reason{vertical-align:middle;color:#53696d;font-size:12px}
+.sheet .flag{font-size:13px;font-weight:600}
+ul{margin:4px 0;padding-left:20px}
+li{margin:3px 0}
+#questions{white-space:pre-wrap}
+#questions:not(:empty){border-left:3px solid #31867d;padding:8px 12px;background:#f2f8f7;margin-top:14px;font-size:14px}
+#questions h3{margin:0 0 4px}
+footer{margin-top:16px;padding-top:9px;border-top:1px solid #becfcd;color:#455d60;font-size:11.5px}
+#blocked{display:none}
+@media screen and (max-width:970px){
+  main{display:block;margin:12px auto;padding:0 12px;max-width:760px}
+  aside{margin-bottom:14px}
+  main .sheet{min-height:0}
+  #back{display:block;padding:12px 0}
+  input[type=search],textarea{font-size:16px}
+}
+@media screen and (max-width:650px){
+  aside,main article{padding:16px}
+  main .sheet{font-size:14px}
+  main .sheet small{font-size:13px}
+  main table,main tbody,main tr{display:block}
+  main thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  main tr{margin:14px 0;border:1px solid #d3e2e1;border-radius:12px;overflow:hidden}
+  main td{display:block;border:0;padding:9px 12px}
+  main td+td{border-top:1px solid #d3e2e1}
+  main td:first-child{background:#edf6f5;font-size:16px}
+  main td[data-title]:before{content:attr(data-title);font-weight:600;color:#28645f;font-size:13px;margin-right:12px}
+  main .sheet td small{display:inline-block;margin-right:8px}
+  main .sheet td strong,main .sheet td b{margin-right:10px}
+  main .sheet td strong{font-size:16px}
+  main .sheet td .flag{font-weight:600}
+  main .sheet td small:last-child{margin-right:0}
+  main .reason{font-size:13px}
+}
+@page{size:A4 portrait;margin:12mm}
+.probe{visibility:hidden;position:absolute;top:0;left:0;width:185mm;min-height:0;padding:0;border:none}
+@media print{
+  body{background:white}
+  main{display:block;margin:0;padding:0}
+  aside,#back,body.invalid main{display:none}
+  body.invalid #blocked{display:block}
+  article{margin:0;padding:0;border:0;min-height:0;width:185mm;print-color-adjust:exact}
+  tr,li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<aside id="controls">
+<nav class="jump"><a href="dashboard.html">← 健康總覽</a><a href="#sheet">查看預覽 ↓</a></nav>
+<h2>準備就診摘要</h2>
+<p class="muted">預選 5 項需留意的結果，盡量涵蓋不同身體部位，最多可選 6 項。順序不代表嚴重程度。請核對勾選內容，重新整理會清除本次選擇與問題。</p>
+<input type="search" id="search" placeholder="搜尋檢查項目" aria-label="搜尋檢查項目">
+<details id="omitted" hidden><summary id="missed" aria-live="polite"></summary>
+<ul id="missingList"></ul><p id="swap"></p></details>
+<div id="pick"></div>
+<p id="hiddenPicks" hidden></p>
+<p id="noMatch" hidden>找不到符合的項目。</p>
+<div id="options"></div>
+<h3><label for="ask">想請教醫師的問題</label></h3>
+<textarea id="ask" rows="3" maxlength="180" placeholder="每行寫一個問題，最多 180 字"></textarea>
+<p id="warning" role="status"></p>
+<button id="print">列印或另存 PDF</button>
+<small>請選 A4 直式、100% 比例，關閉頁首頁尾。只分享核對過的列印結果，網頁含未勾選的資料。</small>
+</aside>
+<article id="sheet" class="sheet">
+<header><h1>就診摘要</h1><span id="date" class="muted"></span></header>
+<p class="count" id="count"></p>
+<p class="muted">各項日期可能不同。僅列已確認結果，最多回溯兩筆可比較的紀錄。</p>
+<div id="results"></div>
+<div id="questions"></div>
+<div id="notes"></div>
+<footer>未註明檢驗方法時，前後對照僅供參考。請以院所原始報告為準。<br>本頁供看診討論使用，內含個人健康資料，請妥善保管。</footer>
+</article>
+<a id="back" href="#controls">↑ 回到選擇與列印</a>
+</main>
+<p id="blocked">目前無法列印。請返回就診摘要確認內容與頁數。</p>
+<script>
+"use strict";
+const data=/*VISIT*/null;
+const $=id=>document.getElementById(id);
+const elem=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+const selected=new Set(), sections=[];
+const flagged=item=>['H','L','A'].includes(item.status);
+const labels={H:"偏高",L:"偏低",A:"報告標示異常",N:"在範圍內","":"無法判斷"};
+function choice(parent,text,active,fn){
+  const line=elem('label'),box=elem('input');
+  box.type='checkbox';box.checked=active;
+  box.onchange=()=>{fn(box);render()};
+  line.append(box,document.createTextNode(text));parent.append(line);
+}
+$('date').textContent='產生於 '+data.generated;
+let requested="";
+try {
+  requested=sessionStorage.getItem("visitPick");
+  sessionStorage.removeItem("visitPick");
+} catch {}
+const picked=data.items.findIndex(item=>item.id===requested);
+if(requested) $("pick").before(elem("p",picked<0?"結果已更新，請重新勾選。":"已加入「"+data.items[picked].name+"」，請核對下方預選項目。"));
+data.items.forEach((item,i)=>{
+  const active=i===picked || (selected.size<5 && flagged(item) && !item.merged);
+  if(active)selected.add(i);
+  choice($('pick'),item.name+' · '+item.kind+' · '+labels[item.status]+(item.merged?' · 另有較新結果':''),active,box=>{
+    if(box.checked&&selected.size>=6){box.checked=false;return}
+    box.checked?selected.add(i):selected.delete(i);
+  });
+});
+for (const [title,list] of [['院所提醒',data.reminders],['未完成的追蹤',data.pending]]){
+  if(!list.length)continue;
+  $('options').append(elem('h3',title));
+  const section={title,chosen:new Set()};sections.push(section);
+  list.forEach((text,i)=>{
+    if(i<2)section.chosen.add(text);
+    choice($('options'),text,i<2,box=>box.checked?section.chosen.add(text):section.chosen.delete(text));
+  });
+}
+function render(){
+  const table=elem('table'),head=table.createTHead().insertRow();
+  const titles=['項目與參考範圍','最近已確認','前一次','再前一次'];
+  for(const name of titles)head.append(elem('th',name));
+  const body=table.createTBody();
+  const items=[...selected].map(i=>data.items[i]);
+  const missed=data.items.filter((item,i)=>flagged(item) && !item.merged && !selected.has(i));
+  $('omitted').hidden=!missed.length;
+  $('missed').textContent='還有 '+missed.length+' 項需留意的結果未勾選';
+  $('missingList').replaceChildren(...missed.map(item=>elem('li',item.name+' · '+item.kind+' · '+labels[item.status])));
+  $('swap').textContent=selected.size===6?'已選滿 6 項。可先取消一項再替換。':'可在下方搜尋並勾選，未勾選的項目不會列印。';
+  filterChoices();
+  $('count').textContent='已選 '+items.length+' 項檢查 · '+items.filter(flagged).length+' 項超出範圍或有院所標記';
+  for(const r of items){
+    const row=body.insertRow(), name=row.insertCell();
+    const state=elem('small',labels[r.status]);
+    if(flagged(r))state.className='flag';
+    const basis=elem('div');
+    basis.append(elem('small','參考 '+(r.ref||'未提供')),elem('small',r.kind+' · '+(r.method||'方法未註明')));
+    name.append(elem('b',r.name),state,basis);
+    if(r.numeric_only)name.append(elem('small','部分紀錄僅能比較數值，缺少狀態判讀依據'));
+    for(const [k,p] of r.history.entries()){
+      const td=row.insertCell();
+      td.dataset.title=titles[k+1];
+      const unit=p.unit.replaceAll('^2','²').replaceAll('^3','³').replaceAll('^6','⁶');
+      const source=elem('div');
+      source.append(elem('small',p.date_kind+'日 '+p.date),elem('small',p.facility||'院所未註明'),elem('small',p.report));
+      td.append(elem('strong',p.value+' '+unit),source);
+      if(k===0 && r.newer_pending)td.append(elem('small','另有新資料待確認'));
+    }
+    if(r.reason){
+      const td=row.insertCell();
+      td.colSpan=3-r.history.length;
+      td.className='reason';
+      td.dataset.title='未再往前列的原因';
+      td.textContent=r.reason;
+    }
+  }
+  $('results').replaceChildren(selected.size?table:elem('p','未選取檢查結果。'));
+  $('notes').replaceChildren();
+  for(const s of sections)if(s.chosen.size){
+    const list=elem('ul');for(const text of s.chosen)list.append(elem('li',text));
+    $('notes').append(elem('h3',s.title),list);
+  }
+  $('questions').replaceChildren();
+  if($('ask').value.trim())$('questions').append(elem('h3','想請教醫師'),elem('div',$('ask').value.trim()));
+  // 以列印紙張實際寬度量測，手機窄螢幕不影響可選項數。
+  const probe=$('sheet').cloneNode(true);
+  probe.classList.add('probe');
+  document.body.append(probe);
+  const tooTall=probe.offsetHeight>268*96/25.4;
+  probe.remove();
+  const empty=!items.length && !sections.some(s=>s.chosen.size) && !$('ask').value.trim();
+  const invalid=tooTall||empty;
+  document.body.classList.toggle('invalid',invalid);
+  $('warning').classList.toggle('problem',invalid);
+  $('warning').textContent=tooTall?'超過一頁，請減少勾選的內容或縮短問題。':
+    empty?'請先勾選內容或填寫問題。':'已選 '+selected.size+' / 6 項 · 預計 A4 一頁';
+  $('print').disabled=invalid;
+  for(const box of $('pick').querySelectorAll('input'))box.disabled=!box.checked&&selected.size>=6;
+}
+function filterChoices(){
+  const labels=[...$('pick').children];
+  for(const label of labels)label.hidden=!label.textContent.toLowerCase().includes($('search').value.trim().toLowerCase());
+  $('noMatch').hidden=labels.some(label=>!label.hidden);
+  const hidden=labels.filter(label=>label.hidden && label.querySelector('input').checked).length;
+  $('hiddenPicks').hidden=!hidden;
+  $('hiddenPicks').textContent='搜尋結果外另有 '+hidden+' 項已勾選，仍會列印。';
+}
+$('search').oninput=filterChoices;
+$('ask').oninput=render;
+$('print').onclick=()=>window.print();
+render();
+document.fonts.ready.then(render);
+</script>
+</body></html>

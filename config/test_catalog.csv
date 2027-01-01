@@ -1,0 +1,150 @@
+test_code,standard_name,category,specimen,expected_units,aliases,plain
+WBC,白血球計數,血液常規,血液,10^3/uL|/uL,WBC|W.B.C|白血球|白血球計數|White Blood Cell|白血球計數 WBC,身體對抗感染的細胞數量
+RBC,紅血球計數,血液常規,血液,10^6/uL,RBC|R.B.C|紅血球|紅血球計數|Red Blood Cell|紅血球計數 RBC,負責運送氧氣的細胞數量
+HGB,血色素,血液常規,血液,g/dL,HGB|Hb|Hemoglobin|血色素|血紅素|血色素檢查 Hb,紅血球中負責攜帶氧氣的成分
+HCT,血球容積比,血液常規,血液,%,HCT|Ht|Hematocrit|血球容積比|血比容|血球比容值測定 Hct,紅血球在血液中占的比例
+MCV,平均紅血球體積,血液常規,血液,fL,MCV|平均紅血球體積|平均血球容積|平均紅血球容積 MCV*,紅血球的平均大小
+MCH,平均紅血球血色素量,血液常規,血液,pg,MCH|平均紅血球血色素量|平均血球血色素量|平均紅血球血紅素量 MCH,每顆紅血球平均帶有多少血色素
+MCHC,平均紅血球血色素濃度,血液常規,血液,g/dL|%,MCHC|平均紅血球血色素濃度|平均血球血色素濃度|平均紅血球血紅素濃度 MCHC*,紅血球裡血色素的濃度
+RDW_CV,紅血球分布寬度(CV),血液常規,血液,%,RDW|RDW-CV|紅血球分布寬度|紅血球分佈寬度 RDW,
+RDW_SD,紅血球分布寬度(SD),血液常規,血液,fL,RDW-SD,
+PLT,血小板計數,血液常規,血液,10^3/uL,PLT|Platelet|Platelet Count|血小板|血小板計數|血小板計數 Platelet,幫助止血的細胞數量
+MPV,平均血小板體積,血液常規,血液,fL,MPV|平均血小板體積,
+NEU_PCT,嗜中性球百分比,白血球分類,血液,%,Neutrophil|Neutrophils|Neutrophil%|Neut%|Neut|Seg|Segment|嗜中性球|中性球|嗜中性球 Neutrophil,
+NEU_ABS,嗜中性球絕對值,白血球分類,血液,10^3/uL|/uL,Neutrophil|Neutrophils|Neutrophil#|Neut#|Neut|ANC|嗜中性球|中性球,
+LYM_PCT,淋巴球百分比,白血球分類,血液,%,Lymphocyte|Lymphocytes|Lymphocyte%|Lym%|Lym|淋巴球|淋巴球 Lymphocyte,
+LYM_ABS,淋巴球絕對值,白血球分類,血液,10^3/uL|/uL,Lymphocyte|Lymphocytes|Lymphocyte#|Lym#|Lym|淋巴球,
+MONO_PCT,單核球百分比,白血球分類,血液,%,Monocyte|Monocytes|Monocyte%|Mono%|Mono|單核球|單核球 Monocyte,
+MONO_ABS,單核球絕對值,白血球分類,血液,10^3/uL|/uL,Monocyte|Monocytes|Monocyte#|Mono#|Mono|單核球,
+EOS_PCT,嗜酸性球百分比,白血球分類,血液,%,Eosinophil|Eosinophils|Eosinophil%|Eos%|Eos|嗜酸性球|嗜伊紅球|嗜酸性球 Eosinophil*,
+EOS_ABS,嗜酸性球絕對值,白血球分類,血液,10^3/uL|/uL,Eosinophil|Eosinophils|Eosinophil#|Eos#|Eos|嗜酸性球|嗜伊紅球,
+BASO_PCT,嗜鹼性球百分比,白血球分類,血液,%,Basophil|Basophils|Basophil%|Baso%|Baso|嗜鹼性球|嗜鹼性球 Basophil*,
+BASO_ABS,嗜鹼性球絕對值,白血球分類,血液,10^3/uL|/uL,Basophil|Basophils|Basophil#|Baso#|Baso|嗜鹼性球,
+GLU,血糖(未註明時段),血糖,血液,mg/dL|mmol/L,Glucose|Sugar|血糖|葡萄糖,抽血當下的血糖
+GLU_AC,空腹血糖,血糖,血液,mg/dL|mmol/L,Glucose AC|AC Sugar|Sugar AC|Fasting Glucose|Glucose Fasting|FPG|飯前血糖|空腹血糖|飯前血糖AC|飯前血糖 Plasma Glucose(ac),空腹時的血糖，只反映抽血當下
+GLU_PC,飯後血糖,血糖,血液,mg/dL|mmol/L,Glucose PC|PC Sugar|Sugar PC|飯後血糖|飯後血糖PC,吃過東西後的血糖
+HBA1C,糖化血色素,血糖,血液,%|mmol/mol,HbA1c|A1c|Hb A1c|糖化血色素|醣化血色素|醣化血色素 HbA1C,最近兩三個月的平均血糖，不會因為前一天少吃就變正常
+INSULIN,胰島素,血糖,血液,uIU/mL|mU/L|pmol/L,Insulin|胰島素,
+CHOL,總膽固醇,血脂,血液,mg/dL|mmol/L,Cholesterol|T-Cholesterol|Total Cholesterol|T-CHO|TC|CHOL|總膽固醇|膽固醇|總膽固醇 T-Cholesterol,血液中膽固醇的總量
+TG,三酸甘油酯,血脂,血液,mg/dL|mmol/L,TG|Triglyceride|Triglycerides|三酸甘油酯|三酸甘油脂|中性脂肪|三酸甘油脂 TG,血液中的油脂，很容易受前一餐影響
+HDL,高密度脂蛋白膽固醇,血脂,血液,mg/dL|mmol/L,HDL|HDL-C|HDL-Cholesterol|HDL Cholesterol|高密度脂蛋白|高密度脂蛋白膽固醇|高密度脂蛋白膽固醇 HDL-C,俗稱「好的膽固醇」
+LDL,低密度脂蛋白膽固醇,血脂,血液,mg/dL|mmol/L,LDL|LDL-C|LDL-Cholesterol|LDL-Cholesterol-C|LDL Cholesterol|低密度脂蛋白|低密度脂蛋白膽固醇|低密度脂蛋白膽固醇 LDL-C,俗稱「壞的膽固醇」，血液中的一種油脂成分
+NON_HDL,非高密度脂蛋白膽固醇,血脂,血液,mg/dL|mmol/L,Non-HDL-C|Non-HDL|Non-HDL Cholesterol|非高密度脂蛋白膽固醇,「好的膽固醇」以外的膽固醇總和
+CHOL_HDL,總膽固醇/HDL 比值,血脂,血液,,TC/HDL|TC/HDL-C|T-Cho/HDL-Cho|CHOL/HDL|T-CHO/HDL-C|總膽固醇/高密度脂蛋白膽固醇 T-Cho/HDL-c,總膽固醇是「好的膽固醇」的幾倍
+LDL_HDL,LDL/HDL 比值,血脂,血液,,LDL/HDL|低密度脂蛋白膽固醇/高密度脂蛋白膽固醇比值 LDL-c/HDL-c ratio,「壞的膽固醇」是「好的膽固醇」的幾倍
+AST,AST,肝膽功能,血液,U/L|IU/L,AST|GOT|SGOT|S-GOT|天門冬胺酸轉胺酶|麩草酸轉胺酶|天門冬胺酸轉胺脢 GOT,俗稱「肝指數」之一
+ALT,ALT,肝膽功能,血液,U/L|IU/L,ALT|GPT|SGPT|S-GPT|丙胺酸轉胺酶|麩丙酮酸轉胺酶|血清麩胺酸丙酮酸轉氨基脢 GPT(ALT),俗稱「肝指數」之一
+GGT,γ-GT,肝膽功能,血液,U/L|IU/L,GGT|r-GT|γ-GT|rGT|丙麩氨酸轉移酶|丙麩胺轉酸酶|麩胺轉酸脢 GGT,和肝臟、膽道有關的酵素
+ALP,鹼性磷酸酶,肝膽功能,血液,U/L|IU/L,ALP|ALK-P|Alk-Phos|Alkaline Phosphatase|鹼性磷酸酶|鹼性磷酸脢|鹼性磷酸脢 ALP,和肝膽、骨頭有關的酵素
+TBIL,總膽紅素,肝膽功能,血液,mg/dL|umol/L,T-BIL|T-Bilirubin|Total Bilirubin|Bilirubin Total|總膽紅素|膽紅素總量 Bil(T),
+DBIL,直接膽紅素,肝膽功能,血液,mg/dL|umol/L,D-BIL|D-Bilirubin|Direct Bilirubin|Bilirubin Direct|直接膽紅素|直接膽紅素 Bil(D),
+TP,總蛋白,肝膽功能,血液,g/dL,TP|T-Protein|Total Protein|總蛋白|總蛋白質|總蛋白 TP,血液中蛋白質的總量
+ALB,白蛋白,肝膽功能,血液,g/dL,ALB|Albumin|白蛋白|白蛋白 Alb,肝臟製造的主要蛋白質，可看營養與肝腎狀況
+GLO,球蛋白,肝膽功能,血液,g/dL,GLO|Globulin|球蛋白|球蛋白 Globulin,和免疫有關的蛋白質
+AG_RATIO,白蛋白/球蛋白比值,肝膽功能,血液,,A/G|A/G Ratio|白蛋白/球蛋白|白蛋白球蛋白比值|白蛋白/球蛋白比值 A/G Ratio,
+LDH,乳酸脫氫酶,肝膽功能,血液,U/L|IU/L,LDH|乳酸脫氫酶,
+BUN,尿素氮,腎功能,血液,mg/dL|mmol/L,BUN|Blood Urea Nitrogen|尿素氮|血中尿素氮|尿素氮 BUN,腎臟要排掉的廢物，也會受喝水和飲食影響
+CREA,肌酸酐,腎功能,血液,mg/dL|umol/L,Creatinine|CREA|CRE|Cr|肌酸酐|肌酐酸|肌酸酐 Cre(B),肌肉產生的廢物，由腎臟排掉，用來看腎臟功能
+EGFR,腎絲球過濾率估算值,腎功能,血液,mL/min/1.73m^2|mL/min,eGFR|GFR|Estimated GFR|eGFR(CKD-EPI)|腎絲球過濾率|估算腎絲球過濾率|腎絲球過濾率估算值|腎絲球過濾率(EPI) eGFR(EPI),估計腎臟每分鐘能過濾多少血液
+UA,尿酸,腎功能,血液,mg/dL|umol/L,Uric Acid|UA|尿酸|尿酸 UA,身體代謝後的廢物
+NA,鈉,電解質,血液,mmol/L|mEq/L,Na|Sodium|鈉,
+K,鉀,電解質,血液,mmol/L|mEq/L,K|Potassium|鉀,
+CL,氯,電解質,血液,mmol/L|mEq/L,Cl|Chloride|氯,
+CA,鈣,電解質,血液,mg/dL|mmol/L,Ca|Calcium|鈣,
+P,磷,電解質,血液,mg/dL|mmol/L,P|Phosphorus|IP|磷|無機磷,
+MG,鎂,電解質,血液,mg/dL|mmol/L|mEq/L,Mg|Magnesium|鎂,
+TSH,甲狀腺刺激素,甲狀腺,血液,uIU/mL|mIU/L,TSH|hsTSH|甲狀腺刺激素|甲狀腺促進激素,大腦用來指揮甲狀腺工作的訊號，常和甲狀腺素一高一低
+FT4,游離甲狀腺素,甲狀腺,血液,ng/dL|pmol/L,Free T4|FT4|游離甲狀腺素|游離T4,甲狀腺素中真正在作用的部分
+T4,甲狀腺素,甲狀腺,血液,ug/dL|nmol/L,T4|甲狀腺素,甲狀腺製造的荷爾蒙，影響代謝和心跳
+FT3,游離三碘甲狀腺素,甲狀腺,血液,pg/mL|pmol/L,Free T3|FT3,作用較強的甲狀腺荷爾蒙中，真正在作用的部分
+T3,三碘甲狀腺素,甲狀腺,血液,ng/dL|ng/mL|nmol/L,T3|三碘甲狀腺素,作用較強的甲狀腺荷爾蒙
+CRP,C 反應蛋白,發炎指標,血液,mg/dL|mg/L,CRP|C-Reactive Protein|C反應蛋白|C-反應蛋白,身體製造的一種蛋白質
+HSCRP,高敏感度 C 反應蛋白,發炎指標,血液,mg/dL|mg/L,hsCRP|hs-CRP|高敏感度C反應蛋白|高敏感性C反應蛋白,
+ESR,紅血球沉降率,發炎指標,血液,mm/hr,ESR|紅血球沉降率|血沉,
+FE,血清鐵,鐵質與維生素,血液,ug/dL|umol/L,Fe|Iron|血清鐵|鐵,
+TIBC,總鐵結合能力,鐵質與維生素,血液,ug/dL|umol/L,TIBC|總鐵結合能力,
+FERRITIN,鐵蛋白,鐵質與維生素,血液,ng/mL|ug/L,Ferritin|鐵蛋白|儲鐵蛋白,
+VITB12,維生素 B12,鐵質與維生素,血液,pg/mL|pmol/L,Vitamin B12|Vit B12|B12|維生素B12,
+FOLATE,葉酸,鐵質與維生素,血液,ng/mL|nmol/L,Folate|Folic Acid|葉酸,
+VITD,25-羥基維生素 D,鐵質與維生素,血液,ng/mL|nmol/L,Vitamin D|25-OH Vitamin D|25(OH)D|Vit D|維生素D,
+AFP,甲型胎兒蛋白,腫瘤標記,血液,ng/mL|IU/mL,AFP|α-Fetoprotein|甲型胎兒蛋白|胎兒蛋白|α-胎兒蛋白檢查 AFP,和肝臟有關的腫瘤篩檢指標
+CEA,癌胚抗原,腫瘤標記,血液,ng/mL,CEA|癌胚抗原,
+CA199,CA 19-9,腫瘤標記,血液,U/mL,CA199|CA 19-9,
+CA125,CA 125,腫瘤標記,血液,U/mL,CA125|CA-125,
+CA153,CA 15-3,腫瘤標記,血液,U/mL,CA153|CA 15-3,
+PSA,攝護腺特異抗原,腫瘤標記,血液,ng/mL,PSA|攝護腺特異抗原|前列腺特異抗原,
+HBSAG,B 型肝炎表面抗原,病毒血清,血液,|S/CO|COI|IU/mL,HBsAg|B型肝炎表面抗原,
+ANTIHBS,B 型肝炎表面抗體,病毒血清,血液,mIU/mL|IU/L,Anti-HBs|HBsAb|B型肝炎表面抗體,
+ANTIHCV,C 型肝炎抗體,病毒血清,血液,|S/CO|COI,Anti-HCV|C型肝炎抗體,
+PT,凝血酶原時間,凝血,血液,sec,PT|Prothrombin Time|凝血酶原時間,
+INR,國際標準化比值,凝血,血液,,INR|PT INR,
+APTT,活化部分凝血活酶時間,凝血,血液,sec,APTT|PTT|活化部分凝血活酶時間,
+U_APP,尿液外觀,尿液檢查,尿液,,Appearance|外觀,
+U_PH,尿液酸鹼值,尿液檢查,尿液,,pH|Reaction pH|尿液酸鹼值|酸鹼值|酸鹼度|尿酸鹼值反應 U-PH,
+U_SG,尿比重,尿液檢查,尿液,,SP.GR|Specific Gravity|S.G|尿比重|比重|尿-比重檢查 U-Spgr,
+U_PRO,尿蛋白,尿液檢查,尿液,|mg/dL,Protein|尿蛋白|蛋白質|尿-蛋白質定性檢查 U-Protein,尿裡有沒有蛋白質，用來看腎臟狀況
+U_GLU,尿糖,尿液檢查,尿液,|mg/dL,Glucose|Sugar|尿糖|葡萄糖|尿糖 U-sugar,尿裡有沒有糖
+U_KET,尿酮體,尿液檢查,尿液,|mg/dL,Ketone|Ketones|尿酮體|酮體|尿-酮體檢查 U-Ketone,
+U_BLD,尿潛血,尿液檢查,尿液,|mg/dL,Occult Blood|OB|Blood|尿潛血|潛血|尿-潛血反應檢查 U-OB,尿裡有沒有血
+U_BIL,尿膽紅素,尿液檢查,尿液,|mg/dL,Bilirubin|尿膽紅素|膽紅素|尿膽紅素 U-Bilirubin,
+U_URO,尿膽素原,尿液檢查,尿液,|mg/dL|EU/dL,Urobilinogen|尿膽素原|尿膽素原檢查 U-Urobilinogen,
+U_NIT,亞硝酸鹽,尿液檢查,尿液,,Nitrite|亞硝酸鹽|尿-亞硝酸鹽檢查 U-Nitrite,
+U_LEU,白血球酯酶,尿液檢查,尿液,|/uL,Leukocyte|Leukocyte Esterase|LEU|白血球酯酶|尿-白血球酯脢 U-Leu-Esterase,
+U_WBC,尿沉渣白血球,尿液檢查,尿液,/HPF|/uL,WBC|白血球|尿沉渣白血球|尿中白血球 U-WBC,
+U_RBC,尿沉渣紅血球,尿液檢查,尿液,/HPF|/uL,RBC|紅血球|尿沉渣紅血球|尿中紅血球計數 U-RBC,
+U_EPI,尿沉渣上皮細胞,尿液檢查,尿液,/HPF|/LPF|/uL,Epithelial Cell|Epith Cell|上皮細胞|尿中上皮細胞 U-Epi cell,
+U_CREA,尿液肌酸酐,尿液檢查,尿液,mg/dL,Creatinine|Urine Creatinine|尿液肌酸酐|肌酸酐,
+U_ALB,尿液微量白蛋白,尿液檢查,尿液,mg/dL|mg/L,Microalbumin|Urine Albumin|微量白蛋白|尿液微量白蛋白,
+U_ACR,尿液白蛋白/肌酸酐比值,尿液檢查,尿液,mg/g,ACR|UACR|Albumin/Creatinine Ratio,
+S_OB,糞便潛血,糞便檢查,糞便,|ng/mL,FOBT|iFOBT|FIT|Occult Blood|OB|糞便潛血|定量免疫法糞便潛血|潛血,
+HEIGHT,身高,身體量測,身體檢查,cm,身高|身高 Height,身高
+WEIGHT,體重,身體量測,身體檢查,kg,體重|體重 Weight,體重
+BMI,BMI,身體量測,身體檢查,kg/m^2,BMI|身體質量指數 BMI|體質量指數 BMI,用身高和體重算出來的胖瘦指標
+WAIST,腰圍,身體量測,身體檢查,cm,腰圍|腰圍 Waist circumference,看肚子周圍的脂肪多不多
+BODYFAT,體脂率,身體量測,身體檢查,%,體脂率|身體脂肪百分率 Body fat|體脂肪率 PBF,身體裡脂肪占體重的比例
+FATMASS,體脂肪重量,身體量測,身體檢查,kg,體脂肪重量|身體脂肪重量 Fat weight|體脂肪重,身體裡脂肪的重量
+MUSCLE,肌肉重量,身體量測,身體檢查,kg,肌肉重量|肌肉重量 Lean mass,身體裡肌肉的重量
+SMM,骨骼肌重,身體量測,身體檢查,kg,骨骼肌重|骨骼肌重 SMM,靠運動可以練的那種肌肉的重量
+SLM,肌肉重（InBody）,身體量測,身體檢查,kg,肌肉重（InBody）|肌肉重,全身肌肉加上內臟等軟組織，含水分，所以數字比骨骼肌重大很多
+FFM,除脂體重,身體量測,身體檢查,kg,除脂體重,體重扣掉脂肪後的重量
+VFA,內臟脂肪面積,身體量測,身體檢查,cm^2,內臟脂肪面積|內臟脂肪面積 VFA,肚子裡包圍內臟的脂肪有多少
+VF_LEVEL,內臟脂肪級別,身體量測,身體檢查,,內臟脂肪級別,把內臟脂肪多寡分成級數
+WHR,腰臀圍比,身體量測,身體檢查,,腰臀圍比,腰圍除以臀圍，看脂肪是不是集中在肚子
+OBESITY,肥胖度,身體量測,身體檢查,%,肥胖度,目前體重是標準體重的百分之幾
+INBODY_SCORE,InBody 評分,身體量測,身體檢查,分,InBody 評分,機器依肌肉和脂肪給的總分
+TBW,身體總水重,身體量測,身體檢查,L,身體總水重,全身的水分
+ICW,細胞內水,身體量測,身體檢查,L,細胞內水,細胞裡面的水分
+ECW,細胞外水,身體量測,身體檢查,L,細胞外水,細胞外面的水分
+ECW_RATIO,細胞外水比,身體量測,身體檢查,,細胞外水比,細胞外的水占全身水分的比例
+PROTEIN_MASS,蛋白質重,身體量測,身體檢查,kg,蛋白質重,身體裡蛋白質的重量，主要在肌肉
+MINERAL_MASS,礦物質重,身體量測,身體檢查,kg,礦物質重,主要是骨頭裡的礦物質
+BMC,骨礦含量,身體量測,身體檢查,kg,骨礦含量,骨頭裡礦物質的重量
+BCM,體細胞重,身體量測,身體檢查,kg,體細胞重,全身有活動力的細胞總重量
+SMI,四肢肌肉指數,身體量測,身體檢查,kg/m^2,四肢肌肉指數|SMI,四肢肌肉量和身高的比例
+PHASE,全身相位角,身體量測,身體檢查,°,全身相位角|全身相位角 50kHz,和細胞狀況有關的電流測量值
+BMR,基礎代謝率,身體量測,身體檢查,kcal,基礎代謝率,躺著不動一天大約會消耗的熱量
+SBP,收縮壓,身體量測,身體檢查,mmHg,收縮壓|收縮壓 Systolic pressure,血壓較高的那個數字，心臟收縮時的壓力
+DBP,舒張壓,身體量測,身體檢查,mmHg,舒張壓|舒張壓 Diastolic pressure,血壓較低的那個數字，心臟放鬆時的壓力
+PULSE,脈搏,身體量測,身體檢查,次/分,脈搏|脈搏 Pulse,每分鐘心跳次數
+VA_OD,右眼矯正視力,眼睛與骨骼,身體檢查,,"右眼矯正視力|視力:右(矯正) Correct,OD",戴眼鏡後右眼的視力
+VA_OS,左眼矯正視力,眼睛與骨骼,身體檢查,,"左眼矯正視力|視力:左(矯正) Correct,OS",戴眼鏡後左眼的視力
+COLORV,辨色力,眼睛與骨骼,身體檢查,,辨色力|辨色力 Color blindness,能不能分辨顏色
+IOP_OD,右眼眼壓,眼睛與骨骼,身體檢查,mmHg,"右眼眼壓|右眼眼壓 IOP, OD",右眼球內的壓力
+IOP_OS,左眼眼壓,眼睛與骨骼,身體檢查,mmHg,"左眼眼壓|左眼眼壓 IOP ,OS",左眼球內的壓力
+BMD,骨密度結果,眼睛與骨骼,身體檢查,,骨密度結果|骨密度結果 BMD,骨頭夠不夠結實
+TSCORE,骨密度 T 值,眼睛與骨骼,身體檢查,,骨密度 T 值|T-值 T-SCORE,和年輕人相比的骨質狀況
+CXR,胸部 X 光,影像與理學檢查,身體檢查,,胸部 X 光|胸部X光 Chest PA View Standing,看肺部和心臟的外觀
+CSPINE,頸椎 X 光,影像與理學檢查,身體檢查,,頸椎 X 光|頸椎側照 C-Spine Lat,看脖子的骨頭
+EKG,心電圖,影像與理學檢查,身體檢查,,心電圖|心電圖 EKG(Electrocardiography),看心跳的節奏
+ABD_US,腹部超音波,影像與理學檢查,身體檢查,,腹部超音波|腹部超音波 Abdominal sonography,看肝、膽、腎等內臟的外觀
+PE_RESP,呼吸系統,影像與理學檢查,身體檢查,,呼吸系統|呼吸系統 Respiratory system,醫師現場檢查
+PE_NEURO,神經系統,影像與理學檢查,身體檢查,,神經系統|神經系統 Neurological system,醫師現場檢查
+PE_CV,心臟血管系統,影像與理學檢查,身體檢查,,心臟血管系統|心臟血管系統 Cardiovascular system,醫師現場檢查
+PE_SKIN,皮膚,影像與理學檢查,身體檢查,,皮膚|皮膚 Skin,醫師現場檢查
+PE_DIG,消化系統,影像與理學檢查,身體檢查,,消化系統|消化系統 Digestive system,醫師現場檢查
+PE_MSK,肌肉骨骼,影像與理學檢查,身體檢查,,肌肉骨骼|肌肉骨骼 Muscle-Skeletal,醫師現場檢查
+PE_HN,頭頸部,影像與理學檢查,身體檢查,,頭頸部|頭頸部 Head & Neck,醫師現場檢查
+HEARING,聽力（音叉）,影像與理學檢查,身體檢查,,聽力（音叉）|聽力(音叉),用音叉做的簡單聽力檢查
+SLEEP,睡眠概況,影像與理學檢查,身體檢查,,睡眠概況|睡眠概況 Sleep Overview,健檢時對睡眠狀況的評估
+SYMPTOM,自覺症狀,影像與理學檢查,身體檢查,,自覺症狀|自覺症狀 Symptoms,自己感覺到的不舒服
+CHD_RISK,十年內缺血性心臟病預估機率,健檢評估,身體檢查,,預估十年內發生缺血性心臟病的機率,健檢依年齡、血壓、血脂等估算的機率
